@@ -29,10 +29,13 @@ Keep `~/.memory/` flat (no subdirectories). Name memory files in lowercase `snak
 
 ## Procedure
 
-1. **Snapshot before editing**: If `~/.memory/.git` has uncommitted changes, commit them locally first so raw notes are archived before any edits or deletions:
+1. **Snapshot before editing**: Ensure `~/.memory/.git` exists (never climb into `$HOME/.git`) and commit any uncommitted changes locally first so raw notes are archived before any edits or deletions:
    ```bash
-   git -C ~/.memory add -A
-   git -C ~/.memory commit -q -c user.name=dream -c user.email=dream@localhost -c core.hooksPath=/dev/null -m "pre-dream: $(date '+%F %H:%M')"
+   [ -d ~/.memory/.git ] || (mkdir -p -m 700 ~/.memory && git -C ~/.memory init -q -b main)
+   if [ -n "$(git -C ~/.memory status --porcelain)" ]; then
+     git -C ~/.memory add -A
+     git -C ~/.memory -c user.name=dream -c user.email=dream@localhost -c core.hooksPath=/dev/null -c commit.gpgsign=false commit -q -m "pre-dream: $(date '+%F %H:%M')"
+   fi
    ```
 2. **Inventory `~/.memory/`**: Read `INDEX.md`, all memory `*.md` files, and all daily `YYYY-MM-DD.md` files.
 3. **Process daily logs (`YYYY-MM-DD.md`)**:

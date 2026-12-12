@@ -23,7 +23,7 @@ mkdir -p -m 700 "$D"
 chmod 700 "$D"
 [ -f "$D/INDEX.md" ] || : > "$D/INDEX.md"
 git_mem() {
-  git -C "$D" -c user.name=dream -c user.email=dream@localhost -c core.hooksPath=/dev/null "$@"
+  git -C "$D" -c user.name=dream -c user.email=dream@localhost -c core.hooksPath=/dev/null -c commit.gpgsign=false "$@"
 }
 if [ ! -d "$D/.git" ]; then
   git_mem init -q -b main
@@ -69,6 +69,7 @@ if [ ! -x "$AGY" ]; then
   exit 1
 fi
 
+orig_sha="$(git_mem rev-parse --verify HEAD 2>/dev/null || true)"
 if has_dirty; then
   git_mem add -A
   git_mem commit -q -m "pre-dream: $(date '+%F %H:%M')"
@@ -80,8 +81,11 @@ if ! ( cd "$D" && "$AGY" --print-timeout 15m --mode auto "$@" -p "$prompt" ); th
   if [ -n "$pre_sha" ]; then
     git_mem reset -q --hard "$pre_sha"
     git_mem clean -q -fd
+    if [ -n "$orig_sha" ] && [ "$orig_sha" != "$pre_sha" ]; then
+      git_mem reset -q "$orig_sha"
+    fi
   fi
-  echo "dream.sh: dreaming failed; rolled back to pre-dream snapshot." >&2
+  echo "dream.sh: dreaming failed; rolled back to pre-dream state." >&2
   exit 1
 fi
 
