@@ -3,7 +3,8 @@ Description=Nightly agent memory dreaming (~/.memory consolidation and pruning)
 
 [Service]
 Type=oneshot
-ExecStart=%h/.gemini/config/plugins/memory/scripts/dream.sh
+ExecStart=@DREAM_SCRIPT@
 # Optional overrides:
+# Environment=DREAM_HARNESS=auto
 # Environment=DREAM_EFFORT=medium
 # Environment=DREAM_TIMEOUT=5m

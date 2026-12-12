@@ -9,39 +9,35 @@ A minimal, zero-daemon Markdown memory plugin for AI coding agents built around 
 
 ```text
 ~/.memory/
-├── .git/              # local-only history (no remote) — archives daily logs & dream diffs
-├── INDEX.md           # inlined into SI via rules/memory.md; plain [keywords](~/.memory/file.md) links
-├── foo.md             # flat topic files (no projects/ vs topics/ split)
-└── 2026-12-12.md      # daily capture log, consolidated & removed during dreaming
+├── .git/                # local-only history (no remote) — archives daily logs & dream diffs
+├── INDEX.md             # inlined into SI via rules/memory.md; plain [keywords](~/.memory/file.md) links
+├── deploy_gotchas.md    # flat memory files (topics and projects live side by side)
+├── super_snake.md
+└── 2026-12-12.md        # daily capture log, consolidated & removed during dreaming
 ```
 
-## Install (Antigravity CLI)
+## Install
+
+A single harness-agnostic script installs the plugin for your detected agent harness, initializes `~/.memory/`, and sets up the nightly `systemd --user` dream timer (when `systemd --user` is available):
 
 ```bash
-agy plugin validate --strict ./plugins/memory
-agy plugin install ./plugins/memory
-./plugins/memory/scripts/init-memory.sh
+./plugins/memory/scripts/install.sh
 ```
+
+Options:
+- `--harness auto|agy|none` (default: `auto` — detects `agy`; `none` initializes `~/.memory/` and timer only)
+- `--no-timer` (skip `systemd --user` timer setup)
 
 ## Run Dreaming
 
 - **In chat**: `/dream`
 - **From shell** (with no-op skip if unchanged, plus pre/post local git commits):
   ```bash
-  ~/.gemini/config/plugins/memory/scripts/dream.sh
+  ./plugins/memory/scripts/dream.sh
   # or force a sweep even with no new edits:
-  ~/.gemini/config/plugins/memory/scripts/dream.sh --force
+  ./plugins/memory/scripts/dream.sh --force
   ```
 - **Inspect or roll back dream changes**:
   ```bash
   git -C ~/.memory log -p -n 3
   ```
-
-## Optional: Nightly `systemd --user` Timer
-
-```bash
-mkdir -p ~/.config/systemd/user
-cp plugins/memory/examples/systemd/agent-dream.{service,timer} ~/.config/systemd/user/
-systemctl --user daemon-reload
-systemctl --user enable --now agent-dream.timer
-```

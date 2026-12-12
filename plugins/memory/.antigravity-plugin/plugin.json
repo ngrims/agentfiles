@@ -14,14 +14,6 @@
   "license": "MIT",
   "keywords": [
     "memory",
-    "dreaming",
-    "markdown",
-    "notes",
-    "consolidation"
-  ],
-  "suggestedPrompts": [
-    "Check ~/.memory/INDEX.md for relevant context",
-    "Record this decision in ~/.memory/",
-    "/dream"
+    "dreaming"
   ]
 }

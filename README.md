@@ -1,6 +1,6 @@
 # agentfiles
 
-Personal plugins, rules, skills, and scripts for AI coding agents (Antigravity, and structured to expand cleanly to Claude Code / Cursor).
+Personal plugins, rules, skills, and scripts for AI coding agents (Antigravity, and structured to expand cleanly to Claude Code, OpenClaw, and Cursor).
 
 ## Plugins
 
@@ -8,12 +8,10 @@ Personal plugins, rules, skills, and scripts for AI coding agents (Antigravity, 
 |---|---|---|
 | **memory** | [plugins/memory](plugins/memory/README.md) | Flat `~/.memory/` store with an inlined trigger index, low-friction daily capture, local-git archiving, and nightly `/dream` consolidation & pruning. |
 
-## Install (Antigravity CLI)
+## Install
 
 ```bash
-agy plugin validate ./plugins/memory
-agy plugin install ./plugins/memory
-./plugins/memory/scripts/init-memory.sh
+./plugins/memory/scripts/install.sh
 ```
 
-See each plugin's `README.md` for optional setup (such as systemd timers).
+See each plugin's `README.md` for flags and details.
