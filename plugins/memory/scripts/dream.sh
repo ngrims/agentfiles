@@ -1,97 +1,91 @@
 #!/usr/bin/env bash
-# Unattended nightly (or manual) memory dreaming runner for ~/.memory/.
-# Skips with zero tokens on quiet days; commits pre/post snapshots to local git.
+# Unattended nightly (or manual) dreaming runner for ~/.memory/.
+# Self-bootstraps ~/.memory/.git, skips silently on quiet days, snapshots
+# before running headless `agy`, and rolls back on failure.
 #
-# Usage: dream.sh [--force]
-# Env:   MEMORY_DIR (~/.memory), DREAM_HARNESS (auto|agy), AGY_BIN,
-#        DREAM_TIMEOUT (5m), DREAM_EFFORT (medium), DREAM_MODEL
+# Usage: dream.sh [--force] [extra agy args...]
+# Env:   AGY_BIN (default: agy on PATH, else ~/.local/bin/agy)
 
 set -euo pipefail
 
-MEMORY_DIR="${MEMORY_DIR:-$HOME/.memory}"
-DREAM_HARNESS="${DREAM_HARNESS:-auto}"
-DREAM_TIMEOUT="${DREAM_TIMEOUT:-5m}"
-DREAM_EFFORT="${DREAM_EFFORT:-medium}"
+D="$HOME/.memory"
 FORCE=0
+if [ "${1:-}" = "--force" ]; then
+  FORCE=1
+  shift
+elif [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
+  sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
+  exit 0
+fi
 
-for arg in "$@"; do
-  case "$arg" in
-    --force) FORCE=1 ;;
-    -h|--help) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    *) echo "Unknown argument: $arg" >&2; exit 2 ;;
-  esac
-done
+# Self-bootstrap private local-only git repo in ~/.memory/.
+mkdir -p -m 700 "$D"
+chmod 700 "$D"
+[ -f "$D/INDEX.md" ] || : > "$D/INDEX.md"
+git_mem() {
+  git -C "$D" -c user.name=dream -c user.email=dream@localhost -c core.hooksPath=/dev/null "$@"
+}
+if [ ! -d "$D/.git" ]; then
+  git_mem init -q -b main
+  git_mem add INDEX.md
+  git_mem commit -q -m "init: ~/.memory"
+fi
 
-if [ ! -d "$MEMORY_DIR/.git" ]; then
-  echo "dream.sh: $MEMORY_DIR is not initialized as a local git repo (see README.md)." >&2
+# Portable atomic lock inside .git/ (no .gitignore needed; works on Linux & macOS).
+LOCK="$D/.git/dream.lock"
+if ! mkdir "$LOCK" 2>/dev/null; then
+  if [ -f "$LOCK/pid" ] && ! kill -0 "$(cat "$LOCK/pid" 2>/dev/null)" 2>/dev/null; then
+    rm -rf "$LOCK"
+    mkdir "$LOCK" 2>/dev/null || exit 0
+  else
+    exit 0
+  fi
+fi
+printf '%s\n' "$$" > "$LOCK/pid"
+trap 'rm -rf "$LOCK"' EXIT
+
+today="$(date +%F)"
+has_old_daily() {
+  local f base
+  shopt -s nullglob
+  for f in "$D"/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md; do
+    base="${f##*/}"
+    if [[ "${base%.md}" < "$today" ]]; then
+      return 0
+    fi
+  done
+  return 1
+}
+has_dirty() { [ -n "$(git_mem status --porcelain)" ]; }
+
+# Silent no-op on quiet days (zero tokens, zero cron noise).
+if [ "$FORCE" -eq 0 ] && ! has_old_daily && ! has_dirty; then
+  exit 0
+fi
+
+AGY="${AGY_BIN:-$(command -v agy 2>/dev/null || echo "$HOME/.local/bin/agy")}"
+if [ ! -x "$AGY" ]; then
+  echo "dream.sh: agy binary not found: $AGY" >&2
   exit 1
 fi
 
-exec 9>"$MEMORY_DIR/.dream.lock"
-flock -n 9 || { echo "dream.sh: already running; skipping."; exit 0; }
+if has_dirty; then
+  git_mem add -A
+  git_mem commit -q -m "pre-dream: $(date '+%F %H:%M')"
+fi
+pre_sha="$(git_mem rev-parse --verify HEAD 2>/dev/null || true)"
 
-has_daily_logs() {
-  find "$MEMORY_DIR" -maxdepth 1 -type f -regextype posix-extended \
-    -regex '.*/[0-9]{4}-[0-9]{2}-[0-9]{2}\.md' -print -quit | grep -q .
-}
-has_uncommitted() { [ -n "$(git -C "$MEMORY_DIR" status --porcelain)" ]; }
-head_sha() { git -C "$MEMORY_DIR" rev-parse HEAD; }
-
-resolve_agy() {
-  if [ -n "${AGY_BIN:-}" ] && [ -x "$AGY_BIN" ]; then printf '%s\n' "$AGY_BIN"
-  elif command -v agy >/dev/null 2>&1; then command -v agy
-  elif [ -x "$HOME/.local/bin/agy" ]; then printf '%s\n' "$HOME/.local/bin/agy"
-  else return 1; fi
-}
-
-last_sha="$( [ -f "$MEMORY_DIR/.last_dream" ] && tr -d '[:space:]' < "$MEMORY_DIR/.last_dream" || true )"
-
-# No-op fast path: zero tokens on quiet days.
-if [ "$FORCE" -eq 0 ] && ! has_daily_logs && ! has_uncommitted; then
-  if [ -n "$last_sha" ] && [ "$last_sha" = "$(head_sha)" ]; then
-    echo "dream.sh: no changes since last dream; skipping."
-    exit 0
+prompt="/dream Consolidate, prune, and rebuild INDEX.md for ~/.memory/ (today is $today)."
+if ! ( cd "$D" && "$AGY" --print-timeout 15m --mode auto "$@" -p "$prompt" ); then
+  if [ -n "$pre_sha" ]; then
+    git_mem reset -q --hard "$pre_sha"
+    git_mem clean -q -fd
   fi
-  if [ -z "$last_sha" ] && [ ! -s "$MEMORY_DIR/INDEX.md" ] && \
-     ! find "$MEMORY_DIR" -maxdepth 1 -type f -name '*.md' ! -name 'INDEX.md' -print -quit | grep -q .; then
-    head_sha > "$MEMORY_DIR/.last_dream"
-    echo "dream.sh: memory store is empty; skipping."
-    exit 0
-  fi
+  echo "dream.sh: dreaming failed; rolled back to pre-dream snapshot." >&2
+  exit 1
 fi
 
-if [ "$DREAM_HARNESS" = "auto" ]; then
-  resolve_agy >/dev/null 2>&1 && DREAM_HARNESS="agy" || {
-    echo "dream.sh: no supported agent harness found (set DREAM_HARNESS / AGY_BIN)." >&2
-    exit 1
-  }
+if has_dirty; then
+  git_mem add -A
+  git_mem commit -q -m "dream: $today"
 fi
-
-today="$(date -u +%Y-%m-%d)"
-now_utc="$(date -u '+%Y-%m-%d %H:%M UTC')"
-prompt="/dream Consolidate, prune, and rebuild INDEX.md for $MEMORY_DIR (today is $today)."
-
-if has_uncommitted; then
-  git -C "$MEMORY_DIR" add -A
-  git -C "$MEMORY_DIR" commit -q -m "pre-dream: $now_utc"
-fi
-
-case "$DREAM_HARNESS" in
-  agy)
-    agy_bin="$(resolve_agy)"
-    agy_args=(--print-timeout "$DREAM_TIMEOUT" --effort "$DREAM_EFFORT" --mode auto)
-    [ -n "${DREAM_MODEL:-}" ] && agy_args+=(--model "$DREAM_MODEL")
-    ( cd "$MEMORY_DIR" && "$agy_bin" "${agy_args[@]}" -p "$prompt" )
-    ;;
-  *)
-    echo "dream.sh: unsupported DREAM_HARNESS '$DREAM_HARNESS' (supported: auto, agy)" >&2
-    exit 2
-    ;;
-esac
-
-if has_uncommitted; then
-  git -C "$MEMORY_DIR" add -A
-  git -C "$MEMORY_DIR" commit -q -m "dream: $today"
-fi
-
-head_sha > "$MEMORY_DIR/.last_dream"

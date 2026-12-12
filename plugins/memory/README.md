@@ -1,29 +1,30 @@
 # memory
 
-A minimal, zero-daemon Markdown memory plugin for AI coding agents built around two ideas:
+A minimal, zero-daemon Markdown memory plugin built natively for **Antigravity** (the `~/.memory/` convention and `/dream` skill are plain Markdown and adapt easily to other harnesses).
 
-1. **Low-friction live capture**: Record decisions taken and hard-won knowledge in a flat `~/.memory/` folder. If it clearly fits an existing file, update it; otherwise dump rough notes into `~/.memory/YYYY-MM-DD.md` without worrying about wording or index updates.
-2. **Ruthless nightly dreaming**: A consolidation pass (`/dream`) folds daily logs into memory files, challenges every file's continued existence (deleting obsolete or now-obvious memories), rebuilds `~/.memory/INDEX.md`, and archives every change in a **local-only git repo** inside `~/.memory/`.
+1. **Low-friction live capture**: Dump rough notes into `~/.memory/YYYY-MM-DD.md` (or update a clearly matching file) without worrying about wording or `INDEX.md`.
+2. **Ruthless nightly dreaming**: `/dream` folds daily logs into flat memory files, challenges every file's continued existence, rebuilds `~/.memory/INDEX.md`, and archives every change in a **local-only git repo** inside `~/.memory/`.
 
 ## Layout (`~/.memory/`, `chmod 700`)
 
 ```text
 ~/.memory/
 ├── .git/                # local-only history (no remote) — archives daily logs & dream diffs
-├── INDEX.md             # inlined into SI via rules/memory.md; plain [keywords](~/.memory/file.md) links
+├── INDEX.md             # inlined into SI via rules/memory.md; relative [keywords](file.md) links
 ├── deploy_gotchas.md    # flat memory files (topics and projects live side by side)
 ├── super_snake.md
-└── 2026-12-12.md        # daily capture log, consolidated & removed during dreaming
+└── 2026-12-12.md        # daily capture log, consolidated & removed after that day
 ```
 
 ## Setup (for you or your agent)
 
-1. **Install the plugin** in your agent harness (e.g. `agy plugin install ./plugins/memory` for Antigravity, or link/copy `rules/memory.md` and `skills/dream/SKILL.md` for another harness).
-2. **Initialize `~/.memory/`** as a private (`chmod 700`) local-only git repository (no remote) with an empty `INDEX.md`, a `.gitignore` for `.dream.lock` and `.last_dream`, local git `user.name`/`user.email`, and `core.hooksPath=/dev/null` (so global repo hooks don't interfere with local snapshots).
-3. **Schedule nightly dreaming** (optional): run `scripts/dream.sh` nightly via your OS scheduler (`systemd --user` timer, `cron`, or `launchd`). It skips with zero tokens when nothing changed, snapshots raw notes in local git before running headless `/dream`, and commits the consolidated diff afterwards.
+1. **Bootstrap `~/.memory/`** first so `INDEX.md` exists before the rule loads: run `plugins/memory/scripts/dream.sh` once (it creates `chmod 700 ~/.memory/`, empty `INDEX.md`, and local-only `.git`, then exits cleanly with zero tokens).
+2. **Install the plugin** in Antigravity: `agy plugin install ./plugins/memory`.
+3. **Permissions** (unless already running with `allowNonWorkspaceAccess: true` + `toolPermission: "always-proceed"`): allow non-workspace reads/writes to `~/.memory/**` for live capture, and allow `rm`/`git` inside `~/.memory/` for unattended headless dreaming.
+4. **Schedule nightly dreaming** (optional): run `~/.gemini/config/plugins/memory/scripts/dream.sh` (or this repo's `scripts/dream.sh`) via `systemd --user` timer, `cron`, or `launchd`. Extra flags pass straight to `agy` (e.g. `dream.sh --effort low`).
 
 ## Manual Usage
 
-- **In chat**: `/dream`
+- **In chat**: `/dream` (takes its own local pre/post git snapshots before modifying anything)
 - **From shell**: `scripts/dream.sh` (or `scripts/dream.sh --force` to run even if nothing changed)
 - **Audit or roll back**: `git -C ~/.memory log -p -n 3`

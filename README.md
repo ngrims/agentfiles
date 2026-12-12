@@ -1,13 +1,13 @@
 # agentfiles
 
-Personal plugins, rules, skills, and scripts for AI coding agents (Antigravity, Claude Code, OpenClaw, Cursor).
+Minimal, zero-daemon plugins, rules, and skills for AI coding agents. Harness support varies per plugin (see each plugin's `README.md`).
 
 ## Plugins
 
-| Plugin | Path | What it does |
+| Plugin | Targets | Summary |
 |---|---|---|
-| **memory** | [plugins/memory](plugins/memory/README.md) | Flat `~/.memory/` store with an inlined trigger index, low-friction daily capture, local-git archiving, and nightly `/dream` consolidation & pruning. |
+| [memory](plugins/memory/README.md) | Antigravity *(Markdown convention adaptable elsewhere)* | Flat `~/.memory/` store with an inlined index, daily capture, local-git archiving, and nightly `/dream` consolidation. |
 
 ## Setup
 
-Point your agent at a plugin's `README.md` (or follow its setup steps manually).
+Point your agent at a plugin's `README.md` (or follow its steps directly).
