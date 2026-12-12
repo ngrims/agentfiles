@@ -1,0 +1,27 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "memory",
+  "displayName": "Flat Memory & Dreaming",
+  "version": "0.1.0",
+  "description": "Flat ~/.memory/ Markdown store with an inlined trigger index, low-friction daily capture, local-git archiving, and nightly dreaming.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "ngrims",
+    "url": "https://github.com/ngrims"
+  },
+  "homepage": "https://github.com/ngrims/agentfiles",
+  "repository": "https://github.com/ngrims/agentfiles",
+  "license": "MIT",
+  "keywords": [
+    "memory",
+    "dreaming",
+    "markdown",
+    "notes",
+    "consolidation"
+  ],
+  "suggestedPrompts": [
+    "Check ~/.memory/INDEX.md for relevant context",
+    "Record this decision in ~/.memory/",
+    "/dream"
+  ]
+}
