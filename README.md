@@ -6,6 +6,7 @@ Minimal, zero-daemon plugins, rules, and skills for AI coding agents. Harness su
 
 | Plugin | Targets | Summary |
 |---|---|---|
+| [cooking](plugins/cooking/README.md) | Antigravity *(Markdown recipe adaptable elsewhere)* | Single-skill swarm recipe: lead, monitor, and three diverse unspecialized reviewers iterating to convergence. |
 | [memory](plugins/memory/README.md) | Antigravity *(Markdown convention adaptable elsewhere)* | Flat `~/.memory/` store with an inlined index, daily capture, local-git archiving, and nightly `/dream` consolidation. |
 
 ## Setup
