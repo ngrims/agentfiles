@@ -22,14 +22,11 @@ fi
 mkdir -p -m 700 "$D"
 chmod 700 "$D"
 [ -f "$D/INDEX.md" ] || : > "$D/INDEX.md"
+[ -f "$D/PREFS.md" ] || : > "$D/PREFS.md"
 git_mem() {
   git -C "$D" -c user.name=dream -c user.email=dream@localhost -c core.hooksPath=/dev/null -c commit.gpgsign=false "$@"
 }
-if [ ! -d "$D/.git" ]; then
-  git_mem init -q -b main
-  git_mem add INDEX.md
-  git_mem commit -q -m "init: ~/.memory"
-fi
+[ -d "$D/.git" ] || git_mem init -q -b main
 
 # Portable atomic lock inside .git/ (no .gitignore needed; works on Linux & macOS).
 LOCK="$D/.git/dream.lock"
@@ -43,6 +40,15 @@ if ! mkdir "$LOCK" 2>/dev/null; then
 fi
 printf '%s\n' "$$" > "$LOCK/pid"
 trap 'rm -rf "$LOCK"' EXIT
+
+if ! git_mem rev-parse --verify HEAD >/dev/null 2>&1; then
+  [ -s "$D/INDEX.md" ] || git_mem add -- INDEX.md
+  [ -s "$D/PREFS.md" ] || git_mem add -- PREFS.md
+  git_mem commit -q --allow-empty -m "init: ~/.memory"
+elif ! git_mem cat-file -e HEAD:PREFS.md 2>/dev/null && [ ! -s "$D/PREFS.md" ]; then
+  git_mem add -- PREFS.md
+  git_mem commit -q -m "init: PREFS.md" -- PREFS.md
+fi
 
 today="$(date +%F)"
 has_old_daily() {
@@ -76,7 +82,7 @@ if has_dirty; then
 fi
 pre_sha="$(git_mem rev-parse --verify HEAD 2>/dev/null || true)"
 
-prompt="/dream Consolidate, prune, and rebuild INDEX.md for ~/.memory/ (today is $today)."
+prompt="/dream Consolidate, prune, curate PREFS.md, and rebuild INDEX.md for ~/.memory/ (today is $today)."
 if ! ( cd "$D" && "$AGY" --print-timeout 15m --mode auto "$@" -p "$prompt" ); then
   if [ -n "$pre_sha" ]; then
     git_mem reset -q --hard "$pre_sha"
@@ -89,6 +95,8 @@ if ! ( cd "$D" && "$AGY" --print-timeout 15m --mode auto "$@" -p "$prompt" ); th
   exit 1
 fi
 
+[ -f "$D/INDEX.md" ] || : > "$D/INDEX.md"
+[ -f "$D/PREFS.md" ] || : > "$D/PREFS.md"
 if has_dirty; then
   git_mem add -A
   git_mem commit -q -m "dream: $today"
