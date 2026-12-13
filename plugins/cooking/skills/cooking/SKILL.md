@@ -7,8 +7,6 @@ description: >-
 
 # Cooking
 
-Load the swarm coordinator skill (`~/.gemini/antigravity-cli/builtin/skills/native_swarm/SKILL.md` and `swarm_pane` if available), then run the swarm with `swarm`, `post_message`, `read_board`, and `swarm_wait` using this recipe:
-
 - Start swarm with lead, monitor and three unspecialized reviewers (diverse big models).
 - No coordinator pre-research.
 - Lead spawns workers (suitable models), delegates at will.
