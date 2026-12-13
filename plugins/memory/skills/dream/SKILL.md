@@ -55,7 +55,7 @@ Keep `~/.memory/` flat (no subdirectories):
 4. **Curate `~/.memory/PREFS.md`** (`<= 25` lines):
    - Keep **strictly universal** user preferences (habits, style, workflow defaults that apply across all work).
    - **Demote** any project-, repo-, host-, or topic-specific item out of `PREFS.md` into a matching `snake_case.md` memory file (creating one if needed).
-   - Deduplicate, tighten wording, and drop stale or contradictory items to enforce the `<= 25`-line cap.
+   - Deduplicate, tighten wording, and drop stale or superseded items to enforce the `<= 25`-line cap. Keep `PREFS.md` even if empty (never delete it).
 5. **Be critical of every memory file's continued existence**:
    - Delete files that are superseded, stale, or only relevant to a completed task.
    - Only check whether a memory is now obvious in a repo/config when the memory **explicitly names a path** — do not guess-delete or crawl unrelated repos.

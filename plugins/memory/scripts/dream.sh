@@ -42,8 +42,9 @@ printf '%s\n' "$$" > "$LOCK/pid"
 trap 'rm -rf "$LOCK"' EXIT
 
 if ! git_mem rev-parse --verify HEAD >/dev/null 2>&1; then
-  git_mem add INDEX.md PREFS.md
-  git_mem commit -q -m "init: ~/.memory"
+  [ -s "$D/INDEX.md" ] || git_mem add -- INDEX.md
+  [ -s "$D/PREFS.md" ] || git_mem add -- PREFS.md
+  git_mem commit -q --allow-empty -m "init: ~/.memory"
 elif ! git_mem cat-file -e HEAD:PREFS.md 2>/dev/null && [ ! -s "$D/PREFS.md" ]; then
   git_mem add -- PREFS.md
   git_mem commit -q -m "init: PREFS.md" -- PREFS.md
@@ -94,6 +95,8 @@ if ! ( cd "$D" && "$AGY" --print-timeout 15m --mode auto "$@" -p "$prompt" ); th
   exit 1
 fi
 
+[ -f "$D/INDEX.md" ] || : > "$D/INDEX.md"
+[ -f "$D/PREFS.md" ] || : > "$D/PREFS.md"
 if has_dirty; then
   git_mem add -A
   git_mem commit -q -m "dream: $today"
