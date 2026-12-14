@@ -27,10 +27,10 @@ A minimal, zero-daemon Markdown memory plugin for **Antigravity** and **Claude C
    - Antigravity: unless already running with `allowNonWorkspaceAccess: true` + `toolPermission: "always-proceed"`.
    - Claude Code: unless running with `bypassPermissions`, add `~/.memory` to `permissions.additionalDirectories` in `~/.claude/settings.json`.
 4. **Claude Code only**: set `"autoMemoryEnabled": false` in `~/.claude/settings.json` so Claude writes to `~/.memory/` instead of its own per-project memory.
-5. **Schedule nightly dreaming** (optional): run `scripts/dream.sh` (from the installed Antigravity plugin or this repo) via `systemd --user` timer, `cron`, or `launchd`. It runs headless `agy`. Extra flags pass straight to `agy` (e.g. `dream.sh --effort low`).
+5. **Schedule nightly dreaming** (optional): run `scripts/dream.sh` (from the installed Antigravity plugin or this repo) via `systemd --user` timer, `cron`, or `launchd`. Dreaming is done by Antigravity: the script runs headless `agy`, even when Claude Code shares the store. Extra flags pass straight to `agy` (e.g. `dream.sh --effort low`).
 
 ## Manual Usage
 
-- **In chat**: `/dream` in Antigravity, `/memory:dream` in Claude Code (takes its own local pre/post git snapshots before modifying anything)
+- **In chat**: `/dream` in Antigravity (takes its own local pre/post git snapshots before modifying anything). Claude Code only captures and recalls: it also lists the skill as `/memory:dream`, but leave dreaming to Antigravity.
 - **From shell**: `scripts/dream.sh` (or `scripts/dream.sh --force` to run even if nothing changed)
 - **Audit or roll back**: `git -C ~/.memory log -p -n 3`
