@@ -21,8 +21,6 @@ fi
 # Self-bootstrap private local-only git repo in ~/.memory/.
 mkdir -p -m 700 "$D"
 chmod 700 "$D"
-[ -f "$D/INDEX.md" ] || : > "$D/INDEX.md"
-[ -f "$D/PREFS.md" ] || : > "$D/PREFS.md"
 git_mem() {
   git -C "$D" -c user.name=dream -c user.email=dream@localhost -c core.hooksPath=/dev/null -c commit.gpgsign=false "$@"
 }
@@ -41,13 +39,16 @@ fi
 printf '%s\n' "$$" > "$LOCK/pid"
 trap 'rm -rf "$LOCK"' EXIT
 
+[ -f "$D/INDEX.md" ] || : > "$D/INDEX.md"
+[ -f "$D/PINNED.md" ] || : > "$D/PINNED.md"
+
 if ! git_mem rev-parse --verify HEAD >/dev/null 2>&1; then
   [ -s "$D/INDEX.md" ] || git_mem add -- INDEX.md
-  [ -s "$D/PREFS.md" ] || git_mem add -- PREFS.md
+  [ -s "$D/PINNED.md" ] || git_mem add -- PINNED.md
   git_mem commit -q --allow-empty -m "init: ~/.memory"
-elif ! git_mem cat-file -e HEAD:PREFS.md 2>/dev/null && [ ! -s "$D/PREFS.md" ]; then
-  git_mem add -- PREFS.md
-  git_mem commit -q -m "init: PREFS.md" -- PREFS.md
+elif ! git_mem cat-file -e HEAD:PINNED.md 2>/dev/null && [ ! -s "$D/PINNED.md" ]; then
+  git_mem add -- PINNED.md
+  git_mem commit -q -m "init: PINNED.md" -- PINNED.md
 fi
 
 today="$(date +%F)"
@@ -82,7 +83,7 @@ if has_dirty; then
 fi
 pre_sha="$(git_mem rev-parse --verify HEAD 2>/dev/null || true)"
 
-prompt="/dream Consolidate, prune, curate PREFS.md, and rebuild INDEX.md for ~/.memory/ (today is $today)."
+prompt="/dream Consolidate, prune, curate PINNED.md, and rebuild INDEX.md for ~/.memory/ (today is $today)."
 if ! ( cd "$D" && "$AGY" --print-timeout 15m --mode auto "$@" -p "$prompt" ); then
   if [ -n "$pre_sha" ]; then
     git_mem reset -q --hard "$pre_sha"
@@ -96,7 +97,7 @@ if ! ( cd "$D" && "$AGY" --print-timeout 15m --mode auto "$@" -p "$prompt" ); th
 fi
 
 [ -f "$D/INDEX.md" ] || : > "$D/INDEX.md"
-[ -f "$D/PREFS.md" ] || : > "$D/PREFS.md"
+[ -f "$D/PINNED.md" ] || : > "$D/PINNED.md"
 if has_dirty; then
   git_mem add -A
   git_mem commit -q -m "dream: $today"
