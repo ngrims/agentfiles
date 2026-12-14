@@ -15,6 +15,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --force) FORCE=1; shift ;;
     --agent) AGENT="${2:-}"; shift $(( $# > 1 ? 2 : 1 )) ;;
+    --agent=*) AGENT="${1#*=}"; shift ;;
     -h|--help) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) break ;;
   esac
