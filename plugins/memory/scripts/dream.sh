@@ -24,27 +24,10 @@ case "$AGENT" in
   *) echo "dream.sh: --agent agy|claude is required" >&2; exit 2 ;;
 esac
 
-# Self-bootstraps ~/.memory/.git, skips silently on quiet days, snapshots
-# before running headless `agy`, and rolls back on failure.
-#
-# Usage: dream.sh [--force] [extra agy args...]
-# Env:   AGY_BIN (default: agy on PATH, else ~/.local/bin/agy)
-
-set -euo pipefail
-
-D="$HOME/.memory"
-FORCE=0
-if [ "${1:-}" = "--force" ]; then
-  FORCE=1
-  shift
-elif [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
-  sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
-  exit 0
-fi
-
 # Self-bootstrap private local-only git repo in ~/.memory/.
 mkdir -p -m 700 "$D"
 chmod 700 "$D"
+cd "$D"
 git_mem() {
   git -C "$D" -c user.name=dream -c user.email=dream@localhost -c core.hooksPath=/dev/null -c commit.gpgsign=false "$@"
 }
@@ -109,15 +92,13 @@ pre_sha="$(git_mem rev-parse --verify HEAD 2>/dev/null || true)"
 
 task="Consolidate, prune, curate PINNED.md, and rebuild INDEX.md for ~/.memory/ (today is $today)."
 dream() {
-  cd "$D"
   if [ "$AGENT" = claude ]; then
-    "$BIN" -p "/memory:dream $task" "$@" --permission-mode acceptEdits \
-      --allowedTools "Bash(git *)" "Bash(rm *)" "Bash(mkdir *)" "Bash(chmod *)" "Bash(date *)" "Bash(ls *)" < /dev/null
+    "$BIN" -p "/memory:dream $task" "$@" --permission-mode bypassPermissions < /dev/null
   else
     "$BIN" --print-timeout 15m --mode auto "$@" -p "/dream $task"
   fi
 }
-if ! ( dream "$@" ); then
+if ! dream "$@"; then
   if [ -n "$pre_sha" ]; then
     git_mem reset -q --hard "$pre_sha"
     git_mem clean -q -fd
