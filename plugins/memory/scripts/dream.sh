@@ -1,6 +1,30 @@
 #!/usr/bin/env bash
 # Unattended nightly (or manual) dreaming runner for ~/.memory/.
 # Self-bootstraps ~/.memory/.git, skips silently on quiet days, snapshots
+# before running a headless agent, and rolls back on failure.
+#
+# Usage: dream.sh [--force] [--agent agy|claude] [extra agent args...]
+# Env:   AGENT_BIN (default: the agent on PATH, else ~/.local/bin/<agent>)
+
+set -euo pipefail
+
+D="$HOME/.memory"
+FORCE=0
+AGENT=agy
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --force) FORCE=1; shift ;;
+    --agent) AGENT="${2:-}"; shift 2 ;;
+    -h|--help) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) break ;;
+  esac
+done
+case "$AGENT" in
+  agy|claude) ;;
+  *) echo "dream.sh: --agent must be agy or claude" >&2; exit 2 ;;
+esac
+
+# Self-bootstraps ~/.memory/.git, skips silently on quiet days, snapshots
 # before running headless `agy`, and rolls back on failure.
 #
 # Usage: dream.sh [--force] [extra agy args...]
@@ -70,9 +94,9 @@ if [ "$FORCE" -eq 0 ] && ! has_old_daily && ! has_dirty; then
   exit 0
 fi
 
-AGY="${AGY_BIN:-$(command -v agy 2>/dev/null || echo "$HOME/.local/bin/agy")}"
-if [ ! -x "$AGY" ]; then
-  echo "dream.sh: agy binary not found: $AGY" >&2
+BIN="${AGENT_BIN:-$(command -v "$AGENT" 2>/dev/null || echo "$HOME/.local/bin/$AGENT")}"
+if [ ! -x "$BIN" ]; then
+  echo "dream.sh: $AGENT binary not found: $BIN" >&2
   exit 1
 fi
 
@@ -83,8 +107,17 @@ if has_dirty; then
 fi
 pre_sha="$(git_mem rev-parse --verify HEAD 2>/dev/null || true)"
 
-prompt="/dream Consolidate, prune, curate PINNED.md, and rebuild INDEX.md for ~/.memory/ (today is $today)."
-if ! ( cd "$D" && "$AGY" --print-timeout 15m --mode auto "$@" -p "$prompt" ); then
+task="Consolidate, prune, curate PINNED.md, and rebuild INDEX.md for ~/.memory/ (today is $today)."
+dream() {
+  cd "$D"
+  if [ "$AGENT" = claude ]; then
+    "$BIN" -p "/memory:dream $task" "$@" --permission-mode acceptEdits \
+      --allowedTools "Bash(git *)" "Bash(rm *)" "Bash(mkdir *)" "Bash(chmod *)" "Bash(date *)" "Bash(ls *)" < /dev/null
+  else
+    "$BIN" --print-timeout 15m --mode auto "$@" -p "/dream $task"
+  fi
+}
+if ! ( dream "$@" ); then
   if [ -n "$pre_sha" ]; then
     git_mem reset -q --hard "$pre_sha"
     git_mem clean -q -fd

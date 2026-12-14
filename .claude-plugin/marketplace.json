@@ -9,7 +9,7 @@
     {
       "name": "memory",
       "source": "./plugins/memory",
-      "description": "Flat ~/.memory/ Markdown store shared by Antigravity and Claude Code: inlined pinned notes & index, append-only capture, /dream consolidation (nightly via Antigravity)."
+      "description": "Flat ~/.memory/ Markdown store shared by Antigravity and Claude Code: inlined pinned notes & index, append-only capture, /dream consolidation."
     }
   ]
 }
