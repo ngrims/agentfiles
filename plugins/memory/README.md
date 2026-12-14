@@ -22,14 +22,14 @@ A minimal, zero-daemon Markdown memory plugin for **Antigravity** and **Claude C
 1. **Install the plugin**:
    - Antigravity: `agy plugin install ./plugins/memory` (inlines `rules/memory.md`). Install it natively, not via `agy plugin import claude`, or the rule loads twice.
    - Claude Code: `claude plugin marketplace add ngrims/agentfiles`, then `claude plugin install memory@agentfiles` (a `SessionStart` hook inlines `rules/memory.md`).
-2. **Bootstrap `~/.memory/`** (Antigravity): run `~/.gemini/config/plugins/memory/scripts/dream.sh` once. It creates `chmod 700 ~/.memory/`, empty `PINNED.md` and `INDEX.md`, and a local-only `.git`, then exits with zero tokens. Claude Code bootstraps on its own.
+2. **Bootstrap `~/.memory/`** (Antigravity): run `~/.gemini/config/plugins/memory/scripts/dream.sh` once. It creates `chmod 700 ~/.memory/`, empty `PINNED.md` and `INDEX.md`, and a local-only `.git`, then exits with zero tokens. Claude Code: the hook creates `~/.memory/`, and the first `/memory:dream` creates the rest.
 3. **Permissions** for live capture:
    - Antigravity: allow reads/writes to `~/.memory/**`, plus `rm`/`git` inside `~/.memory/` for unattended dreaming, unless already running with `allowNonWorkspaceAccess: true` + `toolPermission: "always-proceed"`.
-   - Claude Code: unless running with `bypassPermissions`, add `"Read(~/.memory/**)"` and `"Edit(~/.memory/**)"` to `permissions.allow` in `~/.claude/settings.json`. Also set `"autoMemoryEnabled": false` so Claude uses `~/.memory/` instead of its own per-project memory.
-4. **Schedule nightly dreaming** (optional, needs `agy`): run `~/.gemini/config/plugins/memory/scripts/dream.sh` (or this repo's `scripts/dream.sh`) via `systemd --user` timer, `cron`, or `launchd`. Extra flags pass straight to `agy` (e.g. `dream.sh --effort low`).
+   - Claude Code: unless running with `bypassPermissions`, add `"Read(~/.memory/**)"` and `"Edit(~/.memory/**)"` to `permissions.allow` in `~/.claude/settings.json` (`/memory:dream` still asks before `git`/`rm`). Also set `"autoMemoryEnabled": false` so Claude uses `~/.memory/` instead of its own per-project memory.
+4. **Schedule nightly dreaming** (optional, needs `agy` with this plugin installed as in step 1): run `~/.gemini/config/plugins/memory/scripts/dream.sh` (or this repo's `scripts/dream.sh`) via `systemd --user` timer, `cron`, or `launchd`. Extra flags pass straight to `agy` (e.g. `dream.sh --effort low`).
 
 ## Manual Usage
 
 - **In chat**: `/dream` (Antigravity) or `/memory:dream` (Claude Code). Takes its own local pre/post git snapshots before modifying anything.
-- **From shell**: `scripts/dream.sh` (or `scripts/dream.sh --force` to run even if nothing changed)
+- **From shell** (needs `agy`, see step 4): `scripts/dream.sh` (or `scripts/dream.sh --force` to run even if nothing changed)
 - **Audit or roll back**: `git -C ~/.memory log -p -n 3`

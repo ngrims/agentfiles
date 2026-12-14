@@ -1,11 +1,8 @@
 #!/usr/bin/env bash
-# Claude Code SessionStart hook: print rules/memory.md as session context,
-# with each Antigravity `@[...](~/.memory/X.md)` include replaced by the file.
-# Runs on startup, resume, clear and compact, so memory survives compaction.
-# Claude Code replaces hook output over 10,000 characters with a file path,
-# so cap it and point at the files instead.
+# Claude Code SessionStart hook: print rules/memory.md with @[..](~/...) includes expanded.
+# Runs on every start, resume, clear and compact. Capped below Claude Code's 10,000-char hook limit.
 
-mkdir -p -m 700 "$HOME/.memory"
+mkdir -p "$HOME/.memory" && chmod 700 "$HOME/.memory"
 
 out="$(awk '
   NR == 1 && /^---$/ { fm = 1; next }
@@ -20,8 +17,10 @@ out="$(awk '
   { print }
 ' "$(dirname "$0")/../rules/memory.md")"
 
+LC_ALL=C
 if [ "${#out}" -gt 9000 ]; then
-  printf '%s\n\n(Truncated: read ~/.memory/PINNED.md and ~/.memory/INDEX.md directly.)\n' "${out:0:9000}"
+  out="${out:0:9000}"
+  printf '%s\n\n(Truncated: read ~/.memory/PINNED.md and ~/.memory/INDEX.md directly.)\n' "${out%$'\n'*}"
 else
   printf '%s\n' "$out"
 fi
