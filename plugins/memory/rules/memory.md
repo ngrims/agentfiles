@@ -1,20 +1,19 @@
 ---
 trigger: always_on
-description: "Persistent ~/.memory/ workflow, universal preferences, and live memory index."
+description: "Persistent ~/.memory/ workflow, pinned notes, and live memory index."
 ---
 
 # Memory (`~/.memory/`)
 
-Store what a future agent would otherwise get wrong or waste time rediscovering. Never secrets or quickly derivable facts.
+Best-effort memory for what a future agent would otherwise get wrong or waste time rediscovering. Never store secrets or quickly derivable facts. Hard, unbreakable rules belong in `GEMINI.md`, `CLAUDE.md`, or `AGENTS.md`.
 
-- **Recall**: Check the index below before acting: read any matching `~/.memory/` file(s) first, plus recent unindexed `YYYY-MM-DD.md` logs when relevant.
-- **Write**:
-  - **Universal preferences** (cross-cutting, not project/topic-specific): add a short bullet directly to `~/.memory/PREFS.md` when asked ("remember to…", "always…") or clearly deduced. Don't bloat skills with personal prefs.
-  - **Topic/project knowledge**: update a clearly matching existing file in `~/.memory/`, else dump rough notes into `~/.memory/YYYY-MM-DD.md`. Never edit `INDEX.md` directly.
+- **Recall**: Follow `## Pinned` and check `## Index` below before acting. Read any matching `~/.memory/` file(s) first, plus recent unindexed `YYYY-MM-DD.md` logs when relevant.
+- **Pin**: Append a short bullet to `~/.memory/PINNED.md` for cross-cutting preferences or vital one-liners not worth a separate file, when asked or clearly deduced.
+- **Log**: Append to a clearly matching existing `~/.memory/<topic>.md` file, or append rough notes to `~/.memory/YYYY-MM-DD.md` (optionally tagged `[YYYY-MM-DD, tool]`). Never edit `INDEX.md`.
 
-## Preferences
+## Pinned
 
-@[Preferences](~/.memory/PREFS.md)
+@[Pinned](~/.memory/PINNED.md)
 
 ## Index
 
