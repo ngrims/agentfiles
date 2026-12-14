@@ -3,14 +3,14 @@
 # Self-bootstraps ~/.memory/.git, skips silently on quiet days, snapshots
 # before running a headless agent, and rolls back on failure.
 #
-# Usage: dream.sh [--force] [--agent agy|claude] [extra agent args...]
+# Usage: dream.sh --agent agy|claude [--force] [extra agent args...]
 # Env:   AGENT_BIN (default: the agent on PATH, else ~/.local/bin/<agent>)
 
 set -euo pipefail
 
 D="$HOME/.memory"
 FORCE=0
-AGENT=agy
+AGENT=
 while [ $# -gt 0 ]; do
   case "$1" in
     --force) FORCE=1; shift ;;
@@ -21,7 +21,7 @@ while [ $# -gt 0 ]; do
 done
 case "$AGENT" in
   agy|claude) ;;
-  *) echo "dream.sh: --agent must be agy or claude" >&2; exit 2 ;;
+  *) echo "dream.sh: --agent agy|claude is required" >&2; exit 2 ;;
 esac
 
 # Self-bootstraps ~/.memory/.git, skips silently on quiet days, snapshots
