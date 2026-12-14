@@ -13,7 +13,7 @@ Consolidate and ruthlessly prune `~/.memory/` so active memory stays terse, accu
 
 ## Hard Boundaries
 
-- **Touch ONLY `~/.memory/`.** Never edit files outside `~/.memory/` (never mutate symlinked config repos, `GEMINI.md`, or project repos).
+- **Touch ONLY `~/.memory/`.** Never edit files outside `~/.memory/` (never mutate config repos, `GEMINI.md`, `CLAUDE.md`, or project repos).
 - **Never run `git push`.** Local git commits inside `~/.memory/` are for local archiving only.
 - **Never retain secrets.** Immediately redact any API keys, tokens, passwords, or private keys found in notes or `PINNED.md`, and **flag every redaction loudly** in your final report so the user can rotate credentials and scrub local git history.
 
