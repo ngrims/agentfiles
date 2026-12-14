@@ -55,8 +55,7 @@ Keep `~/.memory/` flat (no subdirectories):
    - Delete processed `YYYY-MM-DD.md` files **strictly older than today** (local `date +%F`). Leave today's `YYYY-MM-DD.md` in place to avoid racing live sessions.
 4. **Curate `~/.memory/PINNED.md`** (`<= 25` lines):
    - Keep strictly cross-cutting preferences or vital one-liners not worth a separate file.
-   - **Graduate**: when 3 or more related bullets accumulate in `PINNED.md`, move them together into a new or existing `snake_case.md` topic file.
-   - **Demote**: move items that fit an existing topic file, or narrow multi-detail topic/project notes, out of `PINNED.md` into a `snake_case.md` file (creating one if needed).
+   - **Move out**: demote topic/project-specific items, or growing clusters of domain notes that work better on demand, into a `snake_case.md` file (keep genuinely cross-cutting preferences pinned).
    - Consolidate appended lines (merge duplicates, resolve contradictions in favor of newer entries, strip `[YYYY-MM-DD, tool]` tags), tighten wording, and drop stale or superseded items to enforce the `<= 25`-line cap. Keep `PINNED.md` even if empty (never delete it).
 5. **Consolidate and challenge every memory file**:
    - Consolidate appended lines in each file: merge duplicates, resolve contradictions in favor of newer entries, and strip live `[YYYY-MM-DD, tool]` tags once folded (keep `[YYYY-MM]` only on volatile facts).
@@ -71,4 +70,4 @@ Keep `~/.memory/` flat (no subdirectories):
    - **Exclude `INDEX.md`, `PINNED.md`, and any remaining `YYYY-MM-DD.md` daily logs** (`PINNED.md` is already inlined into system instructions).
    - Plain Markdown links `[...](...)` ONLY, **never `@[...]`** (which would inline the file into system instructions).
    - Verify every link in `INDEX.md` points to an existing memory file in `~/.memory/`, and no surviving memory file is missing from `INDEX.md`.
-7. **Commit & report**: If `~/.memory/` changed, commit locally with `-m "dream: $(date +%F)"` (same `-c` flags as Step 1). Print a short bulleted summary of daily logs processed, `PINNED.md` changes (promotions, graduations, demotions, prunes), files updated/created/deleted, any secret redactions, and any suggested repo promotions.
+7. **Commit & report**: If `~/.memory/` changed, commit locally with `-m "dream: $(date +%F)"` (same `-c` flags as Step 1). Print a short bulleted summary of daily logs processed, `PINNED.md` changes (promotions, demotions, prunes), files updated/created/deleted, any secret redactions, and any suggested repo promotions.

@@ -3,7 +3,7 @@
 A minimal, zero-daemon Markdown memory plugin built natively for **Antigravity** (the `~/.memory/` convention and `/dream` skill are plain Markdown and adapt easily to other harnesses).
 
 1. **Append-only live capture**: Append cross-cutting preferences or vital one-liners to `~/.memory/PINNED.md` (always inlined into system instructions), and append topic/project knowledge to a clearly matching existing file or rough notes to `~/.memory/YYYY-MM-DD.md`, without touching `INDEX.md`.
-2. **Ruthless nightly dreaming**: `/dream` folds daily logs and appended lines into flat memory files, curates `~/.memory/PINNED.md` (promoting, graduating 3+ related bullets to topic files, demoting narrow notes), challenges every file's continued existence, rebuilds `~/.memory/INDEX.md`, and archives every change in a **local-only git repo** inside `~/.memory/`.
+2. **Ruthless nightly dreaming**: `/dream` folds daily logs and appended lines into flat memory files, curates `~/.memory/PINNED.md` (promoting cross-cutting items, moving topic/project notes and growing domain clusters into topic files), challenges every file's continued existence, rebuilds `~/.memory/INDEX.md`, and archives every change in a **local-only git repo** inside `~/.memory/`.
 
 ## Layout (`~/.memory/`, `chmod 700`)
 
