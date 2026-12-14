@@ -1,7 +1,7 @@
 {
   "name": "memory",
-  "version": "0.4.1",
-  "description": "Flat ~/.memory/ Markdown store with inlined pinned notes & index, append-only daily capture, local-git archiving, and nightly /dream consolidation.",
+  "version": "0.4.0",
+  "description": "Flat ~/.memory/ Markdown store shared by Antigravity and Claude Code: inlined pinned notes & index, append-only capture, /dream consolidation (nightly via Antigravity).",
   "author": {
     "name": "ngrims",
     "url": "https://github.com/ngrims"
@@ -14,7 +14,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/session-start.sh\""
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/session-start.sh\""
           }
         ]
       }
