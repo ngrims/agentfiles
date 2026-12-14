@@ -20,13 +20,17 @@ A minimal, zero-daemon Markdown memory plugin for **Antigravity** and **Claude C
 ## Setup (for you or your agent)
 
 1. **Install the plugin**:
-   - Antigravity: `agy plugin install ./plugins/memory` (inlines `rules/memory.md`). Install it natively, not via `agy plugin import claude`, or the rule loads twice.
+   - Antigravity: from a clone of this repo, `agy plugin install ./plugins/memory` (inlines `rules/memory.md`). Native install only, not `agy plugin import claude`.
    - Claude Code: `claude plugin marketplace add ngrims/agentfiles`, then `claude plugin install memory@agentfiles` (a `SessionStart` hook inlines `rules/memory.md`).
-2. **Bootstrap `~/.memory/`**: run `dream.sh --agent agy|claude` once (path in step 4). It creates a private `~/.memory/` with empty `PINNED.md` and `INDEX.md` and a local-only `.git`, then exits without calling the agent.
-3. **Permissions** for live capture:
-   - Antigravity: allow reads/writes to `~/.memory/**`, plus `rm`/`git` inside `~/.memory/` for unattended dreaming, unless already running with `allowNonWorkspaceAccess: true` + `toolPermission: "always-proceed"`.
-   - Claude Code: unless running with `bypassPermissions`, add `"Read(~/.memory/**)"` and `"Edit(~/.memory/**)"` to `permissions.allow` in `~/.claude/settings.json` (`/memory:dream` still asks before `git`/`rm`). Also set `"autoMemoryEnabled": false` so Claude uses `~/.memory/` instead of its own per-project memory.
-4. **Schedule dreaming** (once per machine): if a systemd timer, crontab or launchd job already runs `dream.sh`, skip this. Otherwise run `dream.sh --agent <this harness>` nightly. It skips quiet days. Path: `~/.gemini/config/plugins/memory/scripts/dream.sh` (Antigravity) or `~/.claude/plugins/marketplaces/agentfiles/plugins/memory/scripts/dream.sh` (Claude Code, or the local directory if the marketplace was added from one). Extra flags go to the agent.
+2. **Permissions and settings** for live capture:
+   - Antigravity: allow reads/writes to `~/.memory/**`, unless already running with `allowNonWorkspaceAccess: true` + `toolPermission: "always-proceed"`.
+   - Claude Code: unless running with `bypassPermissions`, add `"Read(~/.memory/**)"` and `"Edit(~/.memory/**)"` to `permissions.allow` in `~/.claude/settings.json` (`/memory:dream` in chat still asks before `git`/`rm`). In the same file, set `"autoMemoryEnabled": false` so Claude uses `~/.memory/` instead of its own per-project memory.
+3. **Schedule dreaming** (once per machine, so the second harness usually skips this):
+   - If a systemd timer, crontab or launchd job already runs `dream.sh --agent ...`, stop. If it runs `dream.sh` without `--agent` (set up before 0.4.0), add `--agent agy` before any other flags.
+   - Otherwise schedule `dream.sh --agent <this harness>` nightly. It skips quiet days. If `~/.memory/.git` does not exist yet, also run it once now: on a new store it only bootstraps (private `~/.memory/`, empty `PINNED.md` and `INDEX.md`, local-only `.git`) without calling the agent.
+   - Path: `~/.gemini/config/plugins/memory/scripts/dream.sh` (Antigravity) or `~/.claude/plugins/marketplaces/agentfiles/plugins/memory/scripts/dream.sh` (Claude Code, or the local directory if the marketplace was added from one).
+   - Schedulers run with a minimal `PATH`. Set `PATH` in the job so the agent (and `node`, for npm installs) is found, or set `AGENT_BIN` to its absolute path. On macOS prefer a launchd LaunchAgent over cron.
+   - Unattended runs have full permissions: `--agent agy` uses `--mode auto`, `--agent claude` uses `bypassPermissions` (refused as root or where managed settings disable it).
 
 ## Manual Usage
 

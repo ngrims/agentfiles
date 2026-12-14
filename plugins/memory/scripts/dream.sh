@@ -4,7 +4,7 @@
 # before running a headless agent, and rolls back on failure.
 #
 # Usage: dream.sh --agent agy|claude [--force] [extra agent args...]
-# Env:   AGENT_BIN (default: the agent on PATH, else ~/.local/bin/<agent>)
+# Env:   AGENT_BIN (absolute path; default: the agent on PATH, else ~/.local/bin/<agent>)
 
 set -euo pipefail
 
@@ -21,7 +21,7 @@ while [ $# -gt 0 ]; do
 done
 case "$AGENT" in
   agy|claude) ;;
-  *) echo "dream.sh: --agent agy|claude is required" >&2; exit 2 ;;
+  *) echo "dream.sh: --agent agy|claude is required, before any agent flags" >&2; exit 2 ;;
 esac
 
 # Self-bootstrap private local-only git repo in ~/.memory/.

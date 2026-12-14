@@ -4,7 +4,7 @@ description: >-
   Consolidate, prune, and sharpen ~/.memory/ ("dreaming"): fold daily
   YYYY-MM-DD.md logs into memory files, curate ~/.memory/PINNED.md, delete
   obsolete memories, and rebuild ~/.memory/INDEX.md within limits. Use ONLY
-  when the user explicitly asks to dream/consolidate memory or via /dream (/memory:dream in Claude Code).
+  when the user explicitly asks to dream/consolidate memory or via /dream.
 ---
 
 # Memory Dreaming (`~/.memory/`)
