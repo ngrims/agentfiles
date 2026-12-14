@@ -3,21 +3,17 @@
 # with each Antigravity `@[...](~/.memory/X.md)` include replaced by the file.
 # Runs on startup, resume, clear and compact, so memory survives compaction.
 
-set -uo pipefail
+mkdir -p -m 700 "$HOME/.memory"
 
-rule="$(dirname "$0")/../rules/memory.md"
-[ -f "$rule" ] || exit 0
-
-awk -v home="$HOME" '
+awk '
   NR == 1 && /^---$/ { fm = 1; next }
   fm { if (/^---$/) fm = 0; next }
-  match($0, /^@\[[^]]*\]\(~\/[^)]*\)$/) {
-    path = $0
-    sub(/^@\[[^]]*\]\(~/, home, path)
-    sub(/\)$/, "", path)
-    while ((getline line < path) > 0) print line
-    close(path)
+  /^@\[[^]]*\]\(~\/[^)]*\)$/ {
+    p = ENVIRON["HOME"] substr($0, index($0, "](~") + 3)
+    sub(/\)$/, "", p)
+    while ((getline l < p) > 0) print l
+    close(p)
     next
   }
   { print }
-' "$rule"
+' "$(dirname "$0")/../rules/memory.md"

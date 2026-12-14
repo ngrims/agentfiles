@@ -4,7 +4,7 @@ description: >-
   Consolidate, prune, and sharpen ~/.memory/ ("dreaming"): fold daily
   YYYY-MM-DD.md logs into memory files, curate ~/.memory/PINNED.md, delete
   obsolete memories, and rebuild ~/.memory/INDEX.md within limits. Use ONLY
-  when the user explicitly asks to dream/consolidate memory or via /dream.
+  when the user explicitly asks to dream/consolidate memory or via the dream command.
 ---
 
 # Memory Dreaming (`~/.memory/`)
@@ -21,7 +21,7 @@ Consolidate and ruthlessly prune `~/.memory/` so active memory stays terse, accu
 
 Keep `~/.memory/` flat (no subdirectories):
 
-- **`PINNED.md` (`<= 25` lines)**: Strictly cross-cutting preferences or vital one-liners not worth a separate file. Ultra-short plain bullets only, with no heading and no `@[...]` includes (it is inlined directly into system instructions):
+- **`PINNED.md` (`<= 25` lines)**: Strictly cross-cutting preferences or vital one-liners not worth a separate file. Ultra-short plain bullets only, with no heading and no `@[...]` includes (it is inlined directly into session context):
   ```markdown
   - Always use /cooking for hairy problems.
   - All jokes at the expense of Swedes.
@@ -67,7 +67,7 @@ Keep `~/.memory/` flat (no subdirectories):
 6. **Rebuild `~/.memory/INDEX.md`** (`<= 100` lines):
    - One bullet per surviving memory file, **sorted alphabetically by filename**, using **relative links**:
      `- [2-5 dense trigger keywords](filename.md)`
-   - **Exclude `INDEX.md`, `PINNED.md`, and any remaining `YYYY-MM-DD.md` daily logs** (`PINNED.md` is already inlined into system instructions).
-   - Plain Markdown links `[...](...)` ONLY, **never `@[...]`** (which would inline the file into system instructions).
+   - **Exclude `INDEX.md`, `PINNED.md`, and any remaining `YYYY-MM-DD.md` daily logs** (`PINNED.md` is already inlined into session context).
+   - Plain Markdown links `[...](...)` ONLY, **never `@[...]`** (which Antigravity inlines into its rules).
    - Verify every link in `INDEX.md` points to an existing memory file in `~/.memory/`, and no surviving memory file is missing from `INDEX.md`.
 7. **Commit & report**: If `~/.memory/` changed, commit locally with `-m "dream: $(date +%F)"` (same `-c` flags as Step 1). Print a short bulleted summary of daily logs processed, `PINNED.md` changes (promotions, demotions, prunes), files updated/created/deleted, any secret redactions, and any suggested repo promotions.

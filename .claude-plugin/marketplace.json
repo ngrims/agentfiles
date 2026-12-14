@@ -9,7 +9,7 @@
     {
       "name": "memory",
       "source": "./plugins/memory",
-      "description": "Flat ~/.memory/ Markdown store shared across harnesses: inlined pinned notes & index, append-only capture, nightly /dream consolidation."
+      "description": "Flat ~/.memory/ Markdown store shared with Antigravity: inlined pinned notes & index, append-only capture, /dream consolidation (nightly via Antigravity)."
     }
   ]
 }
