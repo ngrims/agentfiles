@@ -35,13 +35,9 @@ Keep `~/.memory/` flat (no subdirectories):
 
 ## Procedure
 
-1. **Snapshot before editing**: Ensure `~/.memory/.git`, `PINNED.md`, and `INDEX.md` exist (never climb into `$HOME/.git`), migrate legacy `PREFS.md` if `PINNED.md` is absent, and commit any uncommitted changes locally first so raw notes are archived before any edits or deletions:
+1. **Snapshot before editing**: Ensure `~/.memory/.git`, `PINNED.md`, and `INDEX.md` exist (never climb into `$HOME/.git`) and commit any uncommitted changes locally first so raw notes are archived before any edits or deletions:
    ```bash
    mkdir -p -m 700 ~/.memory && chmod 700 ~/.memory
-   if [ -f ~/.memory/PREFS.md ] && [ ! -f ~/.memory/PINNED.md ]
-   then
-     mv ~/.memory/PREFS.md ~/.memory/PINNED.md
-   fi
    [ -f ~/.memory/INDEX.md ] || : > ~/.memory/INDEX.md
    [ -f ~/.memory/PINNED.md ] || : > ~/.memory/PINNED.md
    [ -d ~/.memory/.git ] || git -C ~/.memory init -q -b main
@@ -58,7 +54,6 @@ Keep `~/.memory/` flat (no subdirectories):
      - Fold topic or project items into an existing memory file if one clearly fits, or create a concise `snake_case.md` file.
    - Delete processed `YYYY-MM-DD.md` files **strictly older than today** (local `date +%F`). Leave today's `YYYY-MM-DD.md` in place to avoid racing live sessions.
 4. **Curate `~/.memory/PINNED.md`** (`<= 25` lines):
-   - If a leftover `PREFS.md` exists alongside `PINNED.md`, fold its surviving bullets into `PINNED.md` and delete `PREFS.md`.
    - Keep strictly cross-cutting preferences or vital one-liners not worth a separate file.
    - **Graduate**: when 3 or more related bullets accumulate in `PINNED.md`, move them together into a new or existing `snake_case.md` topic file.
    - **Demote**: move items that fit an existing topic file, or narrow multi-detail topic/project notes, out of `PINNED.md` into a `snake_case.md` file (creating one if needed).

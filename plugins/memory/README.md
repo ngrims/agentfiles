@@ -19,8 +19,8 @@ A minimal, zero-daemon Markdown memory plugin built natively for **Antigravity**
 
 ## Setup (for you or your agent)
 
-1. **Install or upgrade the plugin** in Antigravity: `agy plugin install ./plugins/memory`.
-2. **Bootstrap or migrate `~/.memory/`** before starting a new session (applies to both fresh installs and upgrades): run `~/.gemini/config/plugins/memory/scripts/dream.sh` once (creates `chmod 700 ~/.memory/`, empty `PINNED.md` and `INDEX.md`, and local-only `.git`, or migrates legacy `PREFS.md` to `PINNED.md`, then exits cleanly with zero tokens if nothing else changed).
+1. **Install the plugin** in Antigravity: `agy plugin install ./plugins/memory`.
+2. **Bootstrap `~/.memory/`** before starting a new session: run `~/.gemini/config/plugins/memory/scripts/dream.sh` once (creates `chmod 700 ~/.memory/`, empty `PINNED.md` and `INDEX.md`, and local-only `.git`, then exits cleanly with zero tokens if empty).
 3. **Permissions** (unless already running with `allowNonWorkspaceAccess: true` + `toolPermission: "always-proceed"`): allow non-workspace reads/writes to `~/.memory/**` for live capture, and allow `rm`/`git` inside `~/.memory/` for unattended headless dreaming.
 4. **Schedule nightly dreaming** (optional): run `~/.gemini/config/plugins/memory/scripts/dream.sh` (or this repo's `scripts/dream.sh`) via `systemd --user` timer, `cron`, or `launchd`. Extra flags pass straight to `agy` (e.g. `dream.sh --effort low`).
 

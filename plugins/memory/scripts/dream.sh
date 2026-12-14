@@ -39,19 +39,6 @@ fi
 printf '%s\n' "$$" > "$LOCK/pid"
 trap 'rm -rf "$LOCK"' EXIT
 
-# Migrate legacy v0.2.0 PREFS.md -> PINNED.md before creating missing files.
-if [ -f "$D/PREFS.md" ] && [ ! -f "$D/PINNED.md" ]; then
-  if git_mem rev-parse --verify HEAD >/dev/null 2>&1 \
-    && git_mem cat-file -e HEAD:PREFS.md 2>/dev/null \
-    && ! git_mem cat-file -e HEAD:PINNED.md 2>/dev/null \
-    && [ -z "$(git_mem status --porcelain -- PREFS.md)" ]; then
-    git_mem mv PREFS.md PINNED.md
-    git_mem commit -q -m "migrate: PREFS.md -> PINNED.md" -- PREFS.md PINNED.md
-  else
-    mv "$D/PREFS.md" "$D/PINNED.md"
-  fi
-fi
-
 [ -f "$D/INDEX.md" ] || : > "$D/INDEX.md"
 [ -f "$D/PINNED.md" ] || : > "$D/PINNED.md"
 
@@ -59,10 +46,7 @@ if ! git_mem rev-parse --verify HEAD >/dev/null 2>&1; then
   [ -s "$D/INDEX.md" ] || git_mem add -- INDEX.md
   [ -s "$D/PINNED.md" ] || git_mem add -- PINNED.md
   git_mem commit -q --allow-empty -m "init: ~/.memory"
-elif ! git_mem cat-file -e HEAD:PINNED.md 2>/dev/null \
-  && ! git_mem cat-file -e HEAD:PREFS.md 2>/dev/null \
-  && [ ! -f "$D/PREFS.md" ] \
-  && [ ! -s "$D/PINNED.md" ]; then
+elif ! git_mem cat-file -e HEAD:PINNED.md 2>/dev/null && [ ! -s "$D/PINNED.md" ]; then
   git_mem add -- PINNED.md
   git_mem commit -q -m "init: PINNED.md" -- PINNED.md
 fi
