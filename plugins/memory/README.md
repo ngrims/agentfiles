@@ -24,7 +24,7 @@ A minimal, zero-daemon Markdown memory plugin for **Antigravity** and **Claude C
    - Claude Code: `claude plugin marketplace add ngrims/agentfiles`, then `claude plugin install memory@agentfiles` (a `SessionStart` hook inlines `rules/memory.md`).
 2. **Permissions and settings** for live capture:
    - Antigravity: allow reads/writes to `~/.memory/**`, unless already running with `allowNonWorkspaceAccess: true` + `toolPermission: "always-proceed"`.
-   - Claude Code: unless running with `bypassPermissions`, add `"Read(~/.memory/**)"` and `"Edit(~/.memory/**)"` to `permissions.allow` in `~/.claude/settings.json` In the same file, setting `"autoMemoryEnabled": false` is recommended so Claude uses `~/.memory/` instead of its own per-project memory.
+   - Claude Code: unless running with `bypassPermissions`, add `"Read(~/.memory/**)"` and `"Edit(~/.memory/**)"` to `permissions.allow` in `~/.claude/settings.json`. In the same file, setting `"autoMemoryEnabled": false` is recommended so Claude uses `~/.memory/` instead of its own per-project memory.
 3. **Schedule dreaming** (optional, once per machine):
    - If a systemd timer, crontab or launchd job already runs `dream.sh`, check that its `dream.sh --help` lists `--agent`. If not (pre-0.4.0), update that copy first, then add `--agent agy` before any other flags and rename `AGY_BIN` to `AGENT_BIN`. Then stop.
    - Otherwise schedule `dream.sh --agent agy` (Antigravity, `~/.gemini/config/plugins/memory/scripts/dream.sh`) or `dream.sh --agent claude` (Claude Code, `~/.claude/plugins/marketplaces/agentfiles/plugins/memory/scripts/dream.sh`) nightly. It skips quiet days and runs the agent with full permissions. Flags after `--agent X` go to the agent.
