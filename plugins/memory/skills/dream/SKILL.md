@@ -21,7 +21,7 @@ Consolidate and ruthlessly prune `~/.memory/` so active memory stays terse, accu
 
 Keep `~/.memory/` flat (no subdirectories):
 
-- **`PINNED.md` (`<= 25` lines)**: Strictly cross-cutting preferences or vital one-liners not worth a separate file. Ultra-short plain bullets only, with no heading and no `@[...]` includes (it is inlined directly into session context):
+- **`PINNED.md` (`<= 25` lines, `<= 2500` chars)**: Strictly cross-cutting preferences or vital one-liners not worth a separate file. Ultra-short plain bullets only, with no heading and no `@[...]` includes (it is inlined directly into session context):
   ```markdown
   - Always use /cooking for hairy problems.
   - All jokes at the expense of Swedes.
@@ -51,22 +51,23 @@ Keep `~/.memory/` flat (no subdirectories):
 3. **Process daily logs (`YYYY-MM-DD.md`)**:
    - Extract only items passing the memory rule:
      - **Promote** cross-cutting preferences or vital one-liners not worth a separate file into `PINNED.md`.
-     - Fold topic or project items into an existing memory file if one clearly fits, or create a concise `snake_case.md` file.
+     - Fold topic or project items into an existing memory file if one fits by topic, not by where it was captured, or create a concise `snake_case.md` file.
    - Delete processed `YYYY-MM-DD.md` files **strictly older than today** (local `date +%F`). Leave today's `YYYY-MM-DD.md` in place to avoid racing live sessions.
-4. **Curate `~/.memory/PINNED.md`** (`<= 25` lines):
+4. **Curate `~/.memory/PINNED.md`** (`<= 25` lines, `<= 2500` chars):
    - Keep strictly cross-cutting preferences or vital one-liners not worth a separate file.
    - **Move out**: demote topic/project-specific items, or growing clusters of domain notes that work better on demand, into a `snake_case.md` file (keep genuinely cross-cutting preferences pinned).
-   - Consolidate appended lines (merge duplicates, resolve contradictions in favor of newer entries, strip `[YYYY-MM-DD, tool]` tags), tighten wording, and drop stale or superseded items to enforce the `<= 25`-line cap. Keep `PINNED.md` even if empty (never delete it).
+   - Consolidate appended lines (merge duplicates, resolve contradictions in favor of newer entries, strip `[YYYY-MM-DD, tool]` tags), tighten wording, and drop stale or superseded items to enforce both caps. Keep `PINNED.md` even if empty (never delete it).
 5. **Consolidate and challenge every memory file**:
    - Consolidate appended lines in each file: merge duplicates, resolve contradictions in favor of newer entries, and strip live `[YYYY-MM-DD, tool]` tags once folded (keep `[YYYY-MM]` only on volatile facts).
    - Delete files that are superseded, stale, or only relevant to a completed task.
    - Only check whether a memory is now obvious in a repo or config when the memory **explicitly names a path**. Do not guess-delete or crawl unrelated repos.
-   - Merge overlapping files, replace stale facts in place, and enforce the `<= 80`-line limit.
+   - Merge overlapping files and replace stale facts in place. Split a file mixing unrelated topics: move each part into an existing file that fits, or into a new file if it holds several related bullets. Leave a lone stray bullet with no fitting file where it is. Rename a file whose name no longer fits its contents and update links in other files. Over 80 lines: prune first, then split by topic.
    - Deleting is fearless: local git preserves full history.
    - If a durable invariant clearly belongs in a versioned repo (`GEMINI.md`, `CLAUDE.md`, `AGENTS.md`, or a plugin), do not edit that repo. Note it in your final report.
-6. **Rebuild `~/.memory/INDEX.md`** (`<= 100` lines):
+6. **Rebuild `~/.memory/INDEX.md`** (`<= 4000` chars):
    - One bullet per surviving memory file, **sorted alphabetically by filename**, using **relative links**:
-     `- [2-5 dense trigger keywords](filename.md)`
+     `- [comma-separated recall keywords](filename.md)`
+   - Write keywords for recall, not as a title. The reader sees only this line and must open the file for any fact inside. Re-derive them from the file's current contents. For each group of related facts, use words the reader has before knowing the answer: tool, host, command, distinctive error token (403, projectCards), task. Skip words that fit any file (gotchas, notes, config). Keep each line `<= 150` chars. Needing more usually means the file mixes topics: split it once (step 5). If it still needs more, keep the likeliest keywords. Over 4000 chars: shorten the longest lines, then merge overlapping files or delete the least useful. The caps keep the hook's inlined rules, PINNED and INDEX under 9000 chars.
    - **Exclude `INDEX.md`, `PINNED.md`, and any remaining `YYYY-MM-DD.md` daily logs** (`PINNED.md` is already inlined into session context).
    - Plain Markdown links `[...](...)` ONLY, **never `@[...]`** (which Antigravity inlines into its rules).
    - Verify every link in `INDEX.md` points to an existing memory file in `~/.memory/`, and no surviving memory file is missing from `INDEX.md`.

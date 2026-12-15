@@ -5,8 +5,8 @@ A plain Markdown memory plugin for **Antigravity** and **Claude Code** backed by
 - **Shared across harnesses**: Antigravity and Claude Code read and write the same `~/.memory/` store side by side, and either can run dreaming. Other harnesses can join too (see [Other Harnesses](#other-harnesses)).
 - **Plain files, no daemon**: Markdown files plus two small bash scripts (`scripts/session-start.sh` and `scripts/dream.sh`) using standard shell tools and `git`. No background service, database, or runtime install.
 - **Pinned context, on-demand files**: `PINNED.md` (short cross-cutting preferences and vital one-liners) and `INDEX.md` (compact `[keywords](file.md)` links) are inlined into session context, while flat topic and project files are read only when relevant.
-- **Append-only live capture**: During a session, the agent appends pinned notes to `PINNED.md` and topic notes to an existing matching file or to a daily `YYYY-MM-DD.md` log, without touching `INDEX.md`.
-- **Nightly dreaming**: The dream skill folds daily logs and appended lines into flat `snake_case.md` files, curates `PINNED.md` (promoting cross-cutting items and moving topic notes or growing clusters into topic files), prunes stale or superseded files, and rebuilds `INDEX.md`.
+- **Append-only live capture**: During a session, the agent appends pinned notes to `PINNED.md` and topic notes to an existing file matching the fact's topic or to a daily `YYYY-MM-DD.md` log, without touching `INDEX.md`.
+- **Nightly dreaming**: The dream skill folds daily logs and appended lines into flat `snake_case.md` files, curates `PINNED.md` (promoting cross-cutting items and moving topic notes or growing clusters into topic files), prunes stale or superseded files, splits files that mix topics, and rebuilds `INDEX.md` with recall keywords.
 - **Local-only git history and quiet-day skips**: Every change is archived in a local `.git` repo inside `~/.memory/` (never pushed), failed `dream.sh` runs roll back to the pre-dream snapshot, and `dream.sh` exits silently with zero tokens on quiet days when there are no uncommitted notes or past daily logs to fold.
 
 ## Layout (`~/.memory/`, `chmod 700`)

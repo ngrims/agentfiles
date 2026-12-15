@@ -9,7 +9,7 @@ Best-effort memory for what a future agent would otherwise get wrong or waste ti
 
 - **Recall**: Follow `## Pinned` and check `## Index` below before acting. Read any matching `~/.memory/` file(s) first, plus recent unindexed `YYYY-MM-DD.md` logs when relevant.
 - **Pin**: Append a short bullet to `~/.memory/PINNED.md` for cross-cutting preferences or vital one-liners not worth a separate file, when asked or clearly deduced.
-- **Log**: Append to a clearly matching existing `~/.memory/<topic>.md` file, or append rough notes to `~/.memory/YYYY-MM-DD.md` (optionally tagged `[YYYY-MM-DD, tool]`). Never edit `INDEX.md`.
+- **Log**: Append to an existing `~/.memory/<topic>.md` whose topic fits the fact (not the host or tool you are on), else append rough notes to `~/.memory/YYYY-MM-DD.md` (optionally tagged `[YYYY-MM-DD, tool]`). Never edit `INDEX.md`.
 - **Checkpoint**: Before replying, pin or log any new reusable user correction, preference or decision, or costly gotcha. If unsure it's worth keeping, log it anyway: dreaming prunes.
 
 ## Pinned
