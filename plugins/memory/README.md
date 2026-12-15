@@ -1,9 +1,13 @@
 # memory
 
-A minimal, zero-daemon Markdown memory plugin for **Antigravity** and **Claude Code**, usable side by side. Both read and write the same `~/.memory/` store, so a note captured in one is recalled in the other, and either can dream. It is plain Markdown plus two small scripts, so other harnesses can join: for recall, run `scripts/session-start.sh` in place with bash and inject its output at session start and after compaction. For dreaming, leave it to Antigravity or Claude Code, or load `skills/dream/SKILL.md` and add your CLI to the `--agent` check and to `dream()` in `scripts/dream.sh`.
+A plain Markdown memory plugin for **Antigravity** and **Claude Code** backed by a single `~/.memory/` directory.
 
-1. **Append-only live capture**: Append cross-cutting preferences or vital one-liners to `~/.memory/PINNED.md` (always inlined into session context), and append topic/project knowledge to a clearly matching existing file or rough notes to `~/.memory/YYYY-MM-DD.md`, without touching `INDEX.md`.
-2. **Ruthless nightly dreaming**: the dream skill folds daily logs and appended lines into flat memory files, curates `~/.memory/PINNED.md` (promoting cross-cutting items, moving topic/project notes and growing domain clusters into topic files), challenges every file's continued existence, rebuilds `~/.memory/INDEX.md`, and archives every change in a **local-only git repo** inside `~/.memory/`.
+- **Shared across harnesses**: Antigravity and Claude Code read and write the same `~/.memory/` store side by side, and either can run dreaming. Other harnesses can join too (see [Other Harnesses](#other-harnesses)).
+- **Plain files, no daemon**: Markdown files plus two small bash scripts (`scripts/session-start.sh` and `scripts/dream.sh`) using standard shell tools and `git`. No background service, database, or runtime install.
+- **Pinned context, on-demand files**: `PINNED.md` (short cross-cutting preferences and vital one-liners) and `INDEX.md` (compact `[keywords](file.md)` links) are inlined into session context, while flat topic and project files are read only when relevant.
+- **Append-only live capture**: During a session, the agent appends pinned notes to `PINNED.md` and topic notes to an existing matching file or to a daily `YYYY-MM-DD.md` log, without touching `INDEX.md`.
+- **Nightly dreaming**: The dream skill folds daily logs and appended lines into flat `snake_case.md` files, curates `PINNED.md` (promoting cross-cutting items and moving topic notes or growing clusters into topic files), prunes stale or superseded files, and rebuilds `INDEX.md`.
+- **Local-only git history and quiet-day skips**: Every change is archived in a local `.git` repo inside `~/.memory/` (never pushed), failed `dream.sh` runs roll back to the pre-dream snapshot, and `dream.sh` exits silently with zero tokens on quiet days when there are no uncommitted notes or past daily logs to fold.
 
 ## Layout (`~/.memory/`, `chmod 700`)
 
@@ -36,3 +40,10 @@ A minimal, zero-daemon Markdown memory plugin for **Antigravity** and **Claude C
 - **In chat**: `/dream` (Antigravity) or `/memory:dream` (Claude Code). Takes its own local pre/post git snapshots before modifying anything.
 - **From shell**: `dream.sh --agent agy|claude` from the step 3 path (add `--force` right after it to run even if no new memories were added)
 - **Audit or roll back**: `git -C ~/.memory log -p -n 3`
+
+## Other Harnesses
+
+Because the plugin is plain Markdown plus two small bash scripts, other harnesses can share `~/.memory/`:
+
+- **Recall and capture**: run `scripts/session-start.sh` in place with `bash` and inject its output at session start and after compaction (it prints `rules/memory.md` with `PINNED.md` and `INDEX.md` expanded).
+- **Dreaming**: if Antigravity or Claude Code is already on the machine, let it run scheduled dreaming for the shared store. Otherwise, load `skills/dream/SKILL.md` in your harness, and for scheduled runs add your CLI to the `--agent` check and `dream()` in `scripts/dream.sh`.
