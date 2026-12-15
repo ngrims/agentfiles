@@ -1,6 +1,6 @@
 {
   "name": "memory",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Flat ~/.memory/ Markdown store shared by Antigravity and Claude Code: inlined pinned notes & index, append-only capture, /dream consolidation.",
   "author": {
     "name": "ngrims",
