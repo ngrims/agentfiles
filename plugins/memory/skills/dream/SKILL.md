@@ -9,7 +9,7 @@ description: >-
 
 # Memory Dreaming (`~/.memory/`)
 
-Consolidate and ruthlessly prune `~/.memory/` so active memory stays terse, accurate, and high-signal. Follow the inclusion bar in the pinned memory rule.
+Consolidate and ruthlessly prune `~/.memory/` so active memory stays terse, accurate, self-explanatory, and high-signal. Follow the inclusion bar in the pinned memory rule.
 
 ## Hard Boundaries
 
@@ -21,7 +21,7 @@ Consolidate and ruthlessly prune `~/.memory/` so active memory stays terse, accu
 
 Keep `~/.memory/` flat (no subdirectories):
 
-- **`PINNED.md` (`<= 25` lines, `<= 2500` chars)**: Strictly cross-cutting preferences or vital one-liners not worth a separate file. Ultra-short plain bullets only, with no heading and no `@[...]` includes (it is inlined directly into session context):
+- **`PINNED.md` (`<= 25` lines, `<= 2500` chars)**: Strictly cross-cutting preferences or vital one-liners not worth a separate file. Ultra-short, self-explanatory plain bullets only, with no heading and no `@[...]` includes (it is inlined directly into session context):
   ```markdown
   - Always use /cooking for hairy problems.
   - All jokes at the expense of Swedes.
@@ -30,7 +30,7 @@ Keep `~/.memory/` flat (no subdirectories):
   ```markdown
   # Short Title
 
-  - Terse bullets (add inline `[YYYY-MM]` only on volatile facts).
+  - Terse, self-explanatory bullets (add inline `[YYYY-MM]` only on volatile facts).
   ```
 
 ## Procedure
@@ -55,13 +55,14 @@ Keep `~/.memory/` flat (no subdirectories):
    - Delete processed `YYYY-MM-DD.md` files **strictly older than today** (local `date +%F`). Leave today's `YYYY-MM-DD.md` in place to avoid racing live sessions.
 4. **Curate `~/.memory/PINNED.md`** (`<= 25` lines, `<= 2500` chars):
    - Keep strictly cross-cutting preferences or vital one-liners not worth a separate file.
-   - **Move out**: demote topic/project-specific items, or growing clusters of domain notes that work better on demand, into a `snake_case.md` file (keep genuinely cross-cutting preferences pinned).
-   - Consolidate appended lines (merge duplicates, resolve contradictions in favor of newer entries, strip `[YYYY-MM-DD, tool]` tags), tighten wording, and drop stale or superseded items to enforce both caps. Keep `PINNED.md` even if empty (never delete it).
+   - **Move out**: demote topic/project-specific items, or growing clusters of domain notes that work better on demand, into a `snake_case.md` file (keep genuinely cross-cutting preferences pinned). Restate lost context.
+   - Consolidate appended lines (merge duplicates, resolve contradictions in favor of newer entries, strip `[YYYY-MM-DD, tool]` tags), tighten wording (each bullet still makes sense cold, see step 5), and drop stale or superseded items to enforce both caps. Keep `PINNED.md` even if empty (never delete it).
 5. **Consolidate and challenge every memory file**:
    - Consolidate appended lines in each file: merge duplicates, resolve contradictions in favor of newer entries, and strip live `[YYYY-MM-DD, tool]` tags once folded (keep `[YYYY-MM]` only on volatile facts).
    - Delete files that are superseded, stale, or only relevant to a completed task.
    - Only check whether a memory is now obvious in a repo or config when the memory **explicitly names a path**. Do not guess-delete or crawl unrelated repos.
    - Merge overlapping files and replace stale facts in place. Split a file mixing unrelated topics: move each part into an existing file that fits, or into a new file if it holds several related bullets. Leave a lone stray bullet with no fitting file where it is. Rename a file whose name no longer fits its contents and update links in other files. Over 80 lines: prune first, then split by topic.
+   - Tighten without losing meaning. Each bullet must make sense cold, to a reader not looking for it: what it applies to and why it matters (consequence or fix) unless obvious. A moved bullet loses its old title's context: restate it. Rewrite a cryptic bullet if its meaning is recoverable, else drop it. Future dreamers prune what they cannot understand.
    - Deleting is fearless: local git preserves full history.
    - If a durable invariant clearly belongs in a versioned repo (`GEMINI.md`, `CLAUDE.md`, `AGENTS.md`, or a plugin), do not edit that repo. Note it in your final report.
 6. **Rebuild `~/.memory/INDEX.md`** (`<= 4000` chars):
