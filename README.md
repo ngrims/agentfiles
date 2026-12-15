@@ -11,4 +11,4 @@ Minimal, zero-daemon plugins, rules, and skills for AI coding agents. Harness su
 
 ## Setup
 
-Point your agent at a plugin's `README.md` (or follow its steps directly). Claude Code: `claude plugin marketplace add ngrims/agentfiles`, then `claude plugin install <name>@agentfiles` for plugins that target it.
+Point your agent at a plugin's `README.md` (or follow its steps directly).
