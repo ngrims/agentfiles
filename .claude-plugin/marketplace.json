@@ -7,6 +7,11 @@
   "description": "Minimal, zero-daemon plugins, rules, and skills for AI coding agents.",
   "plugins": [
     {
+      "name": "cooking",
+      "source": "./plugins/cooking",
+      "description": "Single-skill recipe: a lead owns the task while a chair runs three diverse reviewers, revising to convergence."
+    },
+    {
       "name": "memory",
       "source": "./plugins/memory",
       "description": "Flat ~/.memory/ Markdown store shared by Antigravity and Claude Code: inlined pinned notes & index, append-only capture, /dream consolidation."

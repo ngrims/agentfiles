@@ -1,0 +1,11 @@
+{
+  "name": "cooking",
+  "version": "0.2.0",
+  "description": "Single-skill recipe: a lead owns the task while a chair runs three diverse reviewers, revising to convergence.",
+  "author": {
+    "name": "ngrims",
+    "url": "https://github.com/ngrims"
+  },
+  "repository": "https://github.com/ngrims/agentfiles",
+  "license": "MIT"
+}
