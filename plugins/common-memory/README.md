@@ -2,12 +2,12 @@
 
 A plain Markdown memory plugin for **Antigravity** and **Claude Code** backed by a single `~/.memory/` directory.
 
-- **Shared across harnesses**: Antigravity and Claude Code read and write the same `~/.memory/` store side by side, and either can run dreaming. Other harnesses can join too (see [Other Harnesses](#other-harnesses)).
-- **Plain files, no daemon**: Markdown files plus two small bash scripts (`scripts/session-start.sh` and `scripts/dream.sh`) using standard shell tools and `git`. No background service, database, or runtime install.
-- **Pinned context, on-demand files**: `PINNED.md` (short cross-cutting preferences and always-relevant one-liners) and `INDEX.md` (compact `[keywords](file.md)` links) are inlined into session context, while flat topic and project files are read only when relevant.
-- **Append-only live capture**: During a session, the agent appends pinned notes to `PINNED.md` and topic notes to an existing file matching the fact's topic or to a daily `YYYY-MM-DD.md` log, without touching `INDEX.md`.
-- **Nightly dreaming**: The dream skill folds daily logs, appended lines, and (optionally) recent conversation transcripts into flat `snake_case.md` files, curates `PINNED.md` (promoting cross-cutting items and moving topic notes or growing clusters into topic files), prunes stale or superseded files, splits files that mix topics, and rebuilds `INDEX.md` with recall keywords.
-- **Local-only git history and quiet-day skips**: Every change is archived in a local `.git` repo inside `~/.memory/` (never pushed), failed `dream.sh` runs roll back to the pre-dream snapshot, and `dream.sh` exits silently with zero tokens on quiet days when there are no uncommitted notes or past daily logs to fold.
+- **Shared across harnesses**: Antigravity, Claude Code, and [other harnesses](#other-harnesses) share one `~/.memory/` store, and any one of them can run dreaming.
+- **Plain files, no daemon**: Markdown files, two small bash scripts, and local `git`. No service, database, or runtime install.
+- **Pinned context, on-demand files**: `PINNED.md` and `INDEX.md` load every session, while topic files are read only when relevant.
+- **Append-only live capture**: During a session, agents append notes to `PINNED.md`, a matching topic file, or a daily `YYYY-MM-DD.md` log.
+- **Nightly dreaming**: Consolidates daily logs, appended notes, and optional conversation transcripts into clean topic files, curates `PINNED.md`, prunes stale notes, and rebuilds `INDEX.md`.
+- **Safe local history**: Changes commit to a local-only git repo inside `~/.memory/` with rollback on failure and zero-token skips on quiet days.
 
 ## Layout (`~/.memory/`, `chmod 700`)
 

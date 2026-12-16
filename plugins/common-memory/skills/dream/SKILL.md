@@ -19,7 +19,7 @@ Consolidate and prune `~/.memory/` so active memory stays terse, accurate, self-
 
 ## Format & Caps
 
-Keep `~/.memory/` flat (no subdirectories). Caps keep inlined context under 9000 chars:
+Keep `~/.memory/` flat (no subdirectories). Caps keep inlined context under 9000 chars (below the 10,000-char hook output limit):
 
 - **`PINNED.md` (`<= 25` lines, `<= 2500` chars)**: Cross-cutting preferences or always-relevant one-liners. Plain, ultra-short bullets only, no heading, no `@[...]` includes. Keep even if empty.
 - **Topic files (`snake_case.md`, `<= 80` lines)**: Lowercase `snake_case.md` (e.g. `deploy_gotchas.md`, `sourdough_starter.md`) with `# Short Title` and terse, self-explanatory bullets (inline `[YYYY-MM]` only on volatile facts).
