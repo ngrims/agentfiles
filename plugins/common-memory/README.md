@@ -6,7 +6,7 @@ A plain Markdown memory plugin for **Antigravity** and **Claude Code** backed by
 - **Plain files, no daemon**: Markdown files plus two small bash scripts (`scripts/session-start.sh` and `scripts/dream.sh`) using standard shell tools and `git`. No background service, database, or runtime install.
 - **Pinned context, on-demand files**: `PINNED.md` (short cross-cutting preferences and always-relevant one-liners) and `INDEX.md` (compact `[keywords](file.md)` links) are inlined into session context, while flat topic and project files are read only when relevant.
 - **Append-only live capture**: During a session, the agent appends pinned notes to `PINNED.md` and topic notes to an existing file matching the fact's topic or to a daily `YYYY-MM-DD.md` log, without touching `INDEX.md`.
-- **Nightly dreaming**: The dream skill folds daily logs and appended lines into flat `snake_case.md` files, curates `PINNED.md` (promoting cross-cutting items and moving topic notes or growing clusters into topic files), prunes stale or superseded files, splits files that mix topics, and rebuilds `INDEX.md` with recall keywords.
+- **Nightly dreaming**: The dream skill folds daily logs, appended lines, and (optionally) recent conversation transcripts into flat `snake_case.md` files, curates `PINNED.md` (promoting cross-cutting items and moving topic notes or growing clusters into topic files), prunes stale or superseded files, splits files that mix topics, and rebuilds `INDEX.md` with recall keywords.
 - **Local-only git history and quiet-day skips**: Every change is archived in a local `.git` repo inside `~/.memory/` (never pushed), failed `dream.sh` runs roll back to the pre-dream snapshot, and `dream.sh` exits silently with zero tokens on quiet days when there are no uncommitted notes or past daily logs to fold.
 
 ## Layout (`~/.memory/`, `chmod 700`)
@@ -40,6 +40,20 @@ A plain Markdown memory plugin for **Antigravity** and **Claude Code** backed by
 - **In chat**: ask the agent to dream. It takes its own local pre/post git snapshots before modifying anything.
 - **From shell**: `dream.sh --agent agy|claude` from the step 3 path (add `--force` right after it to run even if no new memories were added)
 - **Audit or roll back**: `git -C ~/.memory log -p -n 3`
+
+## Transcript Scanning (Optional)
+
+By default, `dream.sh` only reads `~/.memory/`. To also scan recent harness transcripts for durable items missed during live capture, pass one or more `--conversations DIR` flags before any extra agent args:
+
+```bash
+dream.sh --agent agy \
+  --conversations ~/.claude/projects \
+  --conversations ~/.gemini/antigravity-cli/brain
+```
+
+- **Watermark and quiet days**: `dream.sh` records the last scan in `~/.memory/.git/dream-last-scan` (defaulting to the last 24 hours on the first run) and advances it only after a successful dream. On quiet days with no dirty memory, old daily logs, or newer `.jsonl` transcripts, it exits with zero tokens.
+- **Manual backfill**: pass `--since YYYY-MM-DD` or `--since YYYY-MM-DDTHH:MM:SSZ` alongside `--conversations` to re-scan from a specific UTC timestamp.
+- **Tradeoffs**: transcript scanning uses more tokens and grants the dreaming agent read access to the configured directories (`dream.sh` passes `--add-dir` to `agy`, while `claude` runs with `bypassPermissions`). Missing directories are skipped quietly.
 
 ## Other Harnesses
 

@@ -3,7 +3,7 @@
 # Self-bootstraps ~/.memory/.git, skips silently on quiet days, snapshots
 # before running a headless agent, checks invariants, and rolls back on failure.
 #
-# Usage: dream.sh --agent agy|claude [--force] [extra agent args...]
+# Usage: dream.sh --agent agy|claude [--force] [--conversations DIR ...] [--since ISO-UTC] [extra agent args...]
 # Env:   AGENT_BIN (absolute path; default: the agent on PATH, else ~/.local/bin/<agent>)
 
 set -euo pipefail
@@ -11,11 +11,56 @@ set -euo pipefail
 D="$HOME/.memory"
 FORCE=0
 AGENT=
+SINCE_ARG=
+CONV_DIRS=()
+add_conv_dir() {
+  local dir="$1"
+  if [ -z "$dir" ]; then
+    echo "dream.sh: --conversations requires a non-empty directory path" >&2
+    exit 2
+  fi
+  case "$dir" in
+    "~") dir="$HOME" ;;
+    "~/"*) dir="$HOME/${dir:2}" ;;
+  esac
+  case "$dir" in
+    /*) ;;
+    *) dir="$PWD/${dir#./}" ;;
+  esac
+  CONV_DIRS+=("$dir")
+}
+iso_to_touch_ts() {
+  local ts="$1"
+  printf '%s%s%s%s%s.%s' "${ts:0:4}" "${ts:5:2}" "${ts:8:2}" "${ts:11:2}" "${ts:14:2}" "${ts:17:2}"
+}
+normalize_since() {
+  local raw="$1"
+  if [[ "$raw" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+    printf '%sT00:00:00Z' "$raw"
+  elif [[ "$raw" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]]; then
+    printf '%s' "$raw"
+  else
+    return 1
+  fi
+}
+
 while [ $# -gt 0 ]; do
   case "$1" in
     --force) FORCE=1; shift ;;
     --agent) AGENT="${2:-}"; shift $(( $# > 1 ? 2 : 1 )) ;;
     --agent=*) AGENT="${1#*=}"; shift ;;
+    --conversations) add_conv_dir "${2:-}"; shift $(( $# > 1 ? 2 : 1 )) ;;
+    --conversations=*) add_conv_dir "${1#*=}"; shift ;;
+    --since)
+      SINCE_ARG="${2:-}"
+      [ -n "$SINCE_ARG" ] || { echo "dream.sh: --since requires a timestamp" >&2; exit 2; }
+      shift 2
+      ;;
+    --since=*)
+      SINCE_ARG="${1#*=}"
+      [ -n "$SINCE_ARG" ] || { echo "dream.sh: --since requires a timestamp" >&2; exit 2; }
+      shift
+      ;;
     -h|--help) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) break ;;
   esac
@@ -24,6 +69,17 @@ case "$AGENT" in
   agy|claude) ;;
   *) echo "dream.sh: --agent agy|claude is required, before any agent flags" >&2; exit 2 ;;
 esac
+SINCE_NORM=
+if [ -n "$SINCE_ARG" ]; then
+  if [ "${#CONV_DIRS[@]}" -eq 0 ]; then
+    echo "dream.sh: --since requires at least one --conversations DIR" >&2
+    exit 2
+  fi
+  if ! SINCE_NORM="$(normalize_since "$SINCE_ARG")"; then
+    echo "dream.sh: --since must be YYYY-MM-DD or YYYY-MM-DDTHH:MM:SSZ" >&2
+    exit 2
+  fi
+fi
 
 # Self-bootstrap private local-only git repo in ~/.memory/.
 mkdir -p -m 700 "$D"
@@ -73,8 +129,57 @@ has_old_daily() {
 }
 has_dirty() { [ -n "$(git_mem status --porcelain)" ]; }
 
+MARKER="$D/.git/dream-last-scan"
+SINCE_ISO=
+SINCE_REF=
+EXISTING_CONV_DIRS=()
+if [ "${#CONV_DIRS[@]}" -gt 0 ]; then
+  for dir in "${CONV_DIRS[@]}"; do
+    if [ -d "$dir" ]; then
+      EXISTING_CONV_DIRS+=("$dir")
+    fi
+  done
+  if [ -n "$SINCE_NORM" ]; then
+    SINCE_ISO="$SINCE_NORM"
+    SINCE_REF="$LOCK/since.ref"
+    if ! TZ=UTC touch -t "$(iso_to_touch_ts "$SINCE_ISO")" "$SINCE_REF" 2>/dev/null; then
+      echo "dream.sh: invalid --since timestamp: $SINCE_ARG" >&2
+      exit 2
+    fi
+  elif [ -f "$MARKER" ]; then
+    marker_val="$(tr -d '[:space:]' < "$MARKER")"
+    if SINCE_ISO="$(normalize_since "$marker_val")"; then
+      SINCE_REF="$MARKER"
+    else
+      SINCE_ISO=
+    fi
+  fi
+  if [ -z "$SINCE_ISO" ]; then
+    epoch="$(( $(date +%s) - 86400 ))"
+    SINCE_ISO="$(date -u -d "@$epoch" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$epoch" +%Y-%m-%dT%H:%M:%SZ)"
+    SINCE_REF="$LOCK/since.ref"
+    TZ=UTC touch -t "$(iso_to_touch_ts "$SINCE_ISO")" "$SINCE_REF"
+  fi
+fi
+
+has_new_conversations() {
+  local dir
+  [ "${#EXISTING_CONV_DIRS[@]}" -gt 0 ] || return 1
+  for dir in "${EXISTING_CONV_DIRS[@]}"; do
+    if [ -n "$(find -H "$dir" -type f -name '*.jsonl' ! -path '*/chunks/*' ! -path '*/subagents/*' ! -name '*_full.jsonl' -newer "$SINCE_REF" -print -quit 2>/dev/null)" ]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+NEW_CONVS=0
+if has_new_conversations; then
+  NEW_CONVS=1
+fi
+
 # Silent no-op on quiet days (zero tokens, zero cron noise).
-if [ "$FORCE" -eq 0 ] && ! has_old_daily && ! has_dirty; then
+if [ "$FORCE" -eq 0 ] && ! has_old_daily && ! has_dirty && [ "$NEW_CONVS" -eq 0 ]; then
   exit 0
 fi
 
@@ -91,12 +196,32 @@ if has_dirty; then
 fi
 pre_sha="$(git_mem rev-parse --verify HEAD 2>/dev/null || true)"
 
+scan_start="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+SCAN_CONVS=0
+if [ "${#EXISTING_CONV_DIRS[@]}" -gt 0 ] && { [ "$NEW_CONVS" -eq 1 ] || [ "$FORCE" -eq 1 ]; }; then
+  SCAN_CONVS=1
+fi
+
 task="Consolidate, prune, curate PINNED.md, and rebuild INDEX.md for ~/.memory/ (today is $today)."
+if [ "$SCAN_CONVS" -eq 1 ]; then
+  conv_list=""
+  for dir in "${EXISTING_CONV_DIRS[@]}"; do
+    conv_list="${conv_list}"$'\n'"- $dir"
+  done
+  task="$task Also scan conversation transcripts (read-only) modified since $SINCE_ISO in:$conv_list"
+fi
 dream() {
   if [ "$AGENT" = claude ]; then
-    "$BIN" -p "/common-memory:dream $task" "$@" --permission-mode bypassPermissions < /dev/null
+    "$BIN" -p "/common-memory:dream $task" "$@" --no-session-persistence --permission-mode bypassPermissions < /dev/null
   else
-    "$BIN" --print-timeout 15m --mode auto "$@" -p "/dream $task"
+    local agy_dirs=()
+    if [ "$SCAN_CONVS" -eq 1 ]; then
+      local dir
+      for dir in "${EXISTING_CONV_DIRS[@]}"; do
+        agy_dirs+=(--add-dir "$dir")
+      done
+    fi
+    "$BIN" --print-timeout 15m --mode auto ${agy_dirs[@]+"${agy_dirs[@]}"} "$@" -p "/dream $task"
   fi
 }
 rollback() {
@@ -186,4 +311,11 @@ fi
 if has_dirty; then
   git_mem add -A
   git_mem commit -q -m "dream: $today"
+fi
+if [ "${#EXISTING_CONV_DIRS[@]}" -gt 0 ]; then
+  if [ "$SCAN_CONVS" -eq 1 ] || [ ! -f "$MARKER" ]; then
+    printf '%s\n' "$scan_start" > "$MARKER"
+  else
+    touch "$MARKER"
+  fi
 fi
