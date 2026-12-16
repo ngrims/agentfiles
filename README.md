@@ -6,7 +6,6 @@ Minimal, zero-daemon plugins, rules, and skills for AI coding agents. Harness su
 
 | Plugin | Tested on | Summary |
 |---|---|---|
-| [common-memory](plugins/common-memory/README.md) | Antigravity, Claude Code | Shared Markdown memory for agents, consolidated by nightly dreaming. |
 | [cooking](plugins/cooking/README.md) | Antigravity, Claude Code | A lead and a review panel iterate on a task to convergence. |
 
 ## Setup
