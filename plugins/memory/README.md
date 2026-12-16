@@ -24,7 +24,7 @@ A plain Markdown memory plugin for **Antigravity** and **Claude Code** backed by
 ## Setup (for you or your agent)
 
 1. **Install the plugin**:
-   - Antigravity: from a clone of this repo, `agy plugin install ./plugins/memory` (inlines `rules/memory.md`).
+   - Antigravity: `agy plugin install https://github.com/ngrims/agentfiles/tree/main/plugins/memory` (inlines `rules/memory.md`).
    - Claude Code: `claude plugin marketplace add ngrims/agentfiles`, then `claude plugin install memory@agentfiles` (a `SessionStart` hook inlines `rules/memory.md`).
 2. **Permissions and settings**:
    - Antigravity: allow reads/writes to `~/.memory/**`, plus `rm`/`git` inside `~/.memory/` for unattended dreaming, unless already running with `allowNonWorkspaceAccess: true` + `toolPermission: "always-proceed"`.
