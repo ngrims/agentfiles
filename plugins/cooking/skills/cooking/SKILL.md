@@ -11,11 +11,12 @@ description: >-
 - The lead owns the task. It decides if complexity/ambiguity warrants design first (decisions, not code) and adds workers (suitable models) at will.
 - The lead adds a chair to run review. The chair adds three unspecialized reviewers on diverse models, plus specialized reviewers if scope warrants.
 - Reviewers judge correctness, beauty, simplicity, scope creep. They cross-verify findings before the chair reports to the lead.
-- Review and revise any design, then implementation, to convergence.
+- Review and revise any design, then implementation, to convergence. Every fix, even a nit, gets a fresh review.
 - Keep everyone around for follow-ups.
 
 ## Harness
 
-- Use a swarm if available.
-- Otherwise use subagents, with read-only reviewers.
+- Stay inside this harness, using only its own agents and models.
+- Use a swarm if available, otherwise subagents with read-only reviewers.
+- Let the harness deliver replies and completions. Never poll or use shell sleeps.
 - If subagents cannot nest three deep, ask the user to raise the limit.
