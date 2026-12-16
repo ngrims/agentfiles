@@ -1,13 +1,10 @@
 # cooking
 
-A single-skill plugin for running a lead + diverse-reviewer coding swarm to convergence. Built for **Antigravity** (the recipe itself is plain Markdown and adapts to any multi-agent harness).
-
-## Trigger
-
-Say *"cook it"*, *"let's cook"*, *"cook this"*, or run `/cooking`.
+A single-skill plugin: a lead and a review panel iterate on a task to convergence. Say *"cook it"* to start. The recipe is plain Markdown and adapts to any multi-agent harness.
 
 ## Setup
 
-```bash
-agy plugin install ./plugins/cooking
-```
+- Antigravity: from a clone of this repo, `agy plugin install ./plugins/cooking`.
+- Claude Code: `claude plugin marketplace add ngrims/agentfiles`, then `claude plugin install cooking@agentfiles`.
+
+On Claude Code, cooking needs subagents nested three deep. That is the default, and `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` sets the limit.
