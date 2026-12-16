@@ -1,4 +1,4 @@
-# memory
+# common-memory
 
 A plain Markdown memory plugin for **Antigravity** and **Claude Code** backed by a single `~/.memory/` directory.
 
@@ -24,12 +24,12 @@ A plain Markdown memory plugin for **Antigravity** and **Claude Code** backed by
 ## Setup (for you or your agent)
 
 1. **Install the plugin**:
-   - Antigravity: `agy plugin install https://github.com/ngrims/agentfiles/tree/main/plugins/memory` (inlines `rules/memory.md`).
-   - Claude Code: `claude plugin marketplace add ngrims/agentfiles`, then `claude plugin install memory@agentfiles` (a `SessionStart` hook inlines `rules/memory.md`).
+   - Antigravity: `agy plugin install https://github.com/ngrims/agentfiles/tree/main/plugins/common-memory` (inlines `rules/memory.md`).
+   - Claude Code: `claude plugin marketplace add ngrims/agentfiles`, then `claude plugin install common-memory@agentfiles` (a `SessionStart` hook inlines `rules/memory.md`).
 2. **Permissions and settings**:
    - Antigravity: allow reads/writes to `~/.memory/**`, plus `rm`/`git` inside `~/.memory/` for unattended dreaming, unless already running with `allowNonWorkspaceAccess: true` + `toolPermission: "always-proceed"`.
    - Claude Code: unless running with `bypassPermissions`, add `"Read(~/.memory/**)"` and `"Edit(~/.memory/**)"` to `permissions.allow` in `~/.claude/settings.json`. In the same file, setting `"autoMemoryEnabled": false` is recommended so Claude uses `~/.memory/` instead of its own per-project memory.
-3. **Bootstrap** (if `~/.memory/.git` is missing): run `dream.sh --agent agy|claude` once. On an empty store it only creates the store, without calling the agent (with existing notes it also dreams once). `dream.sh` lives at `~/.gemini/config/plugins/memory/scripts/dream.sh` (Antigravity) or `~/.claude/plugins/marketplaces/agentfiles/plugins/memory/scripts/dream.sh` (Claude Code, or your clone if you added the marketplace from a directory).
+3. **Bootstrap** (if `~/.memory/.git` is missing): run `dream.sh --agent agy|claude` once. On an empty store it only creates the store, without calling the agent (with existing notes it also dreams once). `dream.sh` lives at `~/.gemini/config/plugins/common-memory/scripts/dream.sh` (Antigravity) or `~/.claude/plugins/marketplaces/agentfiles/plugins/common-memory/scripts/dream.sh` (Claude Code, or your clone if you added the marketplace from a directory).
 4. **Schedule dreaming** (required, once per machine). Without it, append-only logs pile up and memory decays.
    - If a systemd timer, crontab or launchd job already runs `dream.sh`, skip this step.
    - Otherwise schedule `dream.sh --agent agy` (Antigravity) or `dream.sh --agent claude` (Claude Code) nightly from the step 3 path.

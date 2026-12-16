@@ -94,7 +94,7 @@ pre_sha="$(git_mem rev-parse --verify HEAD 2>/dev/null || true)"
 task="Consolidate, prune, curate PINNED.md, and rebuild INDEX.md for ~/.memory/ (today is $today)."
 dream() {
   if [ "$AGENT" = claude ]; then
-    "$BIN" -p "/memory:dream $task" "$@" --permission-mode bypassPermissions < /dev/null
+    "$BIN" -p "/common-memory:dream $task" "$@" --permission-mode bypassPermissions < /dev/null
   else
     "$BIN" --print-timeout 15m --mode auto "$@" -p "/dream $task"
   fi

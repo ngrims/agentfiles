@@ -7,14 +7,14 @@
   "description": "Minimal, zero-daemon plugins, rules, and skills for AI coding agents.",
   "plugins": [
     {
+      "name": "common-memory",
+      "source": "./plugins/common-memory",
+      "description": "Shared Markdown memory for agents, consolidated by nightly dreaming."
+    },
+    {
       "name": "cooking",
       "source": "./plugins/cooking",
       "description": "A lead and a review panel iterate on a task to convergence."
-    },
-    {
-      "name": "memory",
-      "source": "./plugins/memory",
-      "description": "Shared Markdown memory for agents, consolidated by nightly dreaming."
     }
   ]
 }

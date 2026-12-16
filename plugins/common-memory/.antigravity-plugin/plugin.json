@@ -1,7 +1,7 @@
 {
-  "name": "memory",
-  "displayName": "Flat Memory & Dreaming",
-  "version": "0.4.4",
+  "name": "common-memory",
+  "displayName": "Common Memory",
+  "version": "0.5.0",
   "description": "Shared Markdown memory for agents, consolidated by nightly dreaming.",
   "logo": "assets/logo.svg",
   "author": {
