@@ -1,8 +1,8 @@
 {
   "name": "memory",
   "displayName": "Flat Memory & Dreaming",
-  "version": "0.4.2",
-  "description": "Flat ~/.memory/ Markdown store with inlined pinned notes & index, append-only daily capture, local-git archiving, and nightly /dream consolidation.",
+  "version": "0.4.3",
+  "description": "Shared Markdown memory for agents, consolidated by nightly dreaming.",
   "logo": "assets/logo.svg",
   "author": {
     "name": "ngrims",

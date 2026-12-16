@@ -4,7 +4,7 @@ description: >-
   Consolidate, prune, and sharpen ~/.memory/ ("dreaming"): fold daily
   YYYY-MM-DD.md logs into memory files, curate ~/.memory/PINNED.md, delete
   obsolete memories, and rebuild ~/.memory/INDEX.md within limits. Use ONLY
-  when the user explicitly asks to dream/consolidate memory or via /dream.
+  when the user explicitly asks to dream or consolidate memory.
 ---
 
 # Memory Dreaming (`~/.memory/`)
@@ -23,10 +23,10 @@ Keep `~/.memory/` flat (no subdirectories):
 
 - **`PINNED.md` (`<= 25` lines, `<= 2500` chars)**: Strictly cross-cutting preferences or vital one-liners not worth a separate file. Ultra-short, self-explanatory plain bullets only, with no heading and no `@[...]` includes (it is inlined directly into session context):
   ```markdown
-  - Always use /cooking for hairy problems.
-  - All jokes at the expense of Swedes.
+  - Ask before deleting anything outside the repo.
+  - Every code review joke must involve ducks.
   ```
-- **Memory files (`snake_case.md`, `<= 80` lines each)**: Lowercase `snake_case.md` (e.g. `deploy_gotchas.md`, `super_snake.md`):
+- **Memory files (`snake_case.md`, `<= 80` lines each)**: Lowercase `snake_case.md` (e.g. `deploy_gotchas.md`, `sourdough_starter.md`):
   ```markdown
   # Short Title
 
@@ -68,7 +68,7 @@ Keep `~/.memory/` flat (no subdirectories):
 6. **Rebuild `~/.memory/INDEX.md`** (`<= 4000` chars):
    - One bullet per surviving memory file, **sorted alphabetically by filename**, using **relative links**:
      `- [recall keywords](filename.md)`
-   - Write keywords for recall, not as a title. The reader sees only this line and must open the file for any fact inside. Re-derive them from the file's current contents. For each group of related facts, use words the reader has before knowing the answer: tool, host, command, distinctive error token (403, projectCards), task. Skip words that fit any file (gotchas, notes, config). Keep each line `<= 150` chars. Needing more usually means the file mixes topics: split it once (step 5). If it still needs more, keep the likeliest keywords. Over 4000 chars: shorten the longest lines, then merge overlapping files or delete the least useful. The caps keep the hook's inlined rules, PINNED and INDEX under 9000 chars.
+   - Write keywords for recall, not as a title. The reader sees only this line and must open the file for any fact inside. Re-derive them from the file's current contents. For each group of related facts, use words the reader has before knowing the answer: tool, host, command, distinctive error token (403, ECONNRESET), task. Skip words that fit any file (gotchas, notes, config). Keep each line `<= 150` chars. Needing more usually means the file mixes topics: split it once (step 5). If it still needs more, keep the likeliest keywords. Over 4000 chars: shorten the longest lines, then merge overlapping files or delete the least useful. The caps keep the hook's inlined rules, PINNED and INDEX under 9000 chars.
    - **Exclude `INDEX.md`, `PINNED.md`, and any remaining `YYYY-MM-DD.md` daily logs** (`PINNED.md` is already inlined into session context).
    - Plain Markdown links `[...](...)` ONLY, **never `@[...]`** (which Antigravity inlines into its rules).
    - Verify every link in `INDEX.md` points to an existing memory file in `~/.memory/`, and no surviving memory file is missing from `INDEX.md`.
