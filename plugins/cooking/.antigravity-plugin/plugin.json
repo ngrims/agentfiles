@@ -2,7 +2,7 @@
   "name": "cooking",
   "displayName": "Cooking",
   "version": "0.2.0",
-  "description": "Single-skill recipe: a lead owns the task while a chair runs three diverse reviewers, revising to convergence.",
+  "description": "A lead and a review panel iterate on a task to convergence.",
   "logo": "assets/logo.svg",
   "author": {
     "name": "ngrims",
