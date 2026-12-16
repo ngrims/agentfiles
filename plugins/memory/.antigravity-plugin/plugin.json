@@ -2,7 +2,7 @@
   "name": "memory",
   "displayName": "Flat Memory & Dreaming",
   "version": "0.4.3",
-  "description": "Shared Markdown memory for agents, consolidated by dreaming.",
+  "description": "Shared Markdown memory for agents, consolidated by nightly dreaming.",
   "logo": "assets/logo.svg",
   "author": {
     "name": "ngrims",

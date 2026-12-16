@@ -14,7 +14,7 @@
     {
       "name": "memory",
       "source": "./plugins/memory",
-      "description": "Shared Markdown memory for agents, consolidated by dreaming."
+      "description": "Shared Markdown memory for agents, consolidated by nightly dreaming."
     }
   ]
 }
