@@ -17,7 +17,7 @@ A plain Markdown memory plugin for **Antigravity** and **Claude Code** backed by
 ├── PINNED.md            # inlined into context, short preferences & vital one-liners
 ├── INDEX.md             # inlined into context, relative [keywords](file.md) links
 ├── deploy_gotchas.md    # flat memory files (topics and projects live side by side)
-├── super_snake.md
+├── sourdough_starter.md
 └── 2026-12-12.md        # daily capture log, consolidated & removed after that day
 ```
 
@@ -37,7 +37,7 @@ A plain Markdown memory plugin for **Antigravity** and **Claude Code** backed by
 
 ## Manual Usage
 
-- **In chat**: `/dream` (Antigravity) or `/memory:dream` (Claude Code). Takes its own local pre/post git snapshots before modifying anything.
+- **In chat**: ask the agent to dream. It takes its own local pre/post git snapshots before modifying anything.
 - **From shell**: `dream.sh --agent agy|claude` from the step 3 path (add `--force` right after it to run even if no new memories were added)
 - **Audit or roll back**: `git -C ~/.memory log -p -n 3`
 
