@@ -9,4 +9,6 @@ Say *"cook it"*, *"let's cook"*, *"cook this"*, or run `/cooking` (Antigravity) 
 ## Setup
 
 - Antigravity: from a clone of this repo, `agy plugin install ./plugins/cooking`.
-- Claude Code: `claude plugin marketplace add ngrims/agentfiles`, then `claude plugin install cooking@agentfiles`. Subagents must nest three deep (session, lead, chair, reviewers).
+- Claude Code: `claude plugin marketplace add ngrims/agentfiles`, then `claude plugin install cooking@agentfiles`.
+
+On Claude Code, cooking needs subagents nested three deep (session, lead, chair, reviewers). That is the default, and `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` sets the limit.
