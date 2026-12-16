@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Unattended nightly (or manual) dreaming runner for ~/.memory/.
 # Self-bootstraps ~/.memory/.git, skips silently on quiet days, snapshots
-# before running a headless agent, and rolls back on failure.
+# before running a headless agent, checks invariants, and rolls back on failure.
 #
 # Usage: dream.sh --agent agy|claude [--force] [extra agent args...]
 # Env:   AGENT_BIN (absolute path; default: the agent on PATH, else ~/.local/bin/<agent>)
@@ -99,7 +99,7 @@ dream() {
     "$BIN" --print-timeout 15m --mode auto "$@" -p "/dream $task"
   fi
 }
-if ! dream "$@"; then
+rollback() {
   if [ -n "$pre_sha" ]; then
     git_mem reset -q --hard "$pre_sha"
     git_mem clean -q -fd
@@ -107,12 +107,82 @@ if ! dream "$@"; then
       git_mem reset -q "$orig_sha"
     fi
   fi
+}
+
+# Portable (Bash 3.2+) post-dream invariant checks.
+# Hard-fails (triggers rollback) on @[...](...) includes in PINNED.md/INDEX.md;
+# warns to stderr on soft cap/layout/index drift to avoid nightly rollback loops.
+check_memory() (
+  export LC_ALL=C
+  shopt -s dotglob nullglob
+  hard_fail=0
+  nl=$'\n'
+  want=""
+
+  for base in PINNED.md INDEX.md; do
+    if sed 's/`[^`]*`//g' "$D/$base" | grep -E '@\[[^]]*\]\(' >/dev/null; then
+      echo "dream.sh: error: $base contains an @[...](...) include" >&2
+      hard_fail=1
+    fi
+  done
+
+  lines="$(awk 'END { print NR + 0 }' "$D/PINNED.md")"
+  bytes="$(wc -c < "$D/PINNED.md" | tr -d '[:space:]')"
+  [ "$lines" -le 25 ] || echo "dream.sh: warning: PINNED.md has $lines lines (limit 25)" >&2
+  [ "$bytes" -le 2500 ] || echo "dream.sh: warning: PINNED.md has $bytes bytes (limit 2500)" >&2
+
+  bytes="$(wc -c < "$D/INDEX.md" | tr -d '[:space:]')"
+  [ "$bytes" -le 4000 ] || echo "dream.sh: warning: INDEX.md has $bytes bytes (limit 4000)" >&2
+  max_line="$(awk 'length($0) > m { m = length($0) } END { print m + 0 }' "$D/INDEX.md")"
+  [ "$max_line" -le 150 ] || echo "dream.sh: warning: INDEX.md has a $max_line-byte line (limit 150)" >&2
+
+  for f in "$D"/*; do
+    base="${f##*/}"
+    if [ -d "$f" ]; then
+      [ "$base" = ".git" ] || echo "dream.sh: warning: unexpected subdirectory: $base" >&2
+      continue
+    fi
+    case "$base" in
+      INDEX.md|PINNED.md) ;;
+      [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md)
+        if [[ "${base%.md}" < "$today" ]]; then
+          echo "dream.sh: warning: old daily log still present: $base" >&2
+        fi
+        ;;
+      *.md)
+        want="${want:+$want$nl}$base"
+        lines="$(awk 'END { print NR + 0 }' "$f")"
+        [ "$lines" -le 80 ] || echo "dream.sh: warning: $base has $lines lines (limit 80)" >&2
+        ;;
+    esac
+  done
+
+  bad_lines="$(grep -vnE '^(- \[[^]]+\]\([^)]+\))?$' "$D/INDEX.md" || true)"
+  [ -z "$bad_lines" ] || printf 'dream.sh: warning: INDEX.md has unexpected line format:\n%s\n' "$bad_lines" >&2
+
+  have="$(sed -n 's/^- \[[^]]\{1,\}\](\([^)]\{1,\}\))$/\1/p' "$D/INDEX.md")"
+  if [ "$have" != "$want" ]; then
+    echo "dream.sh: warning: INDEX.md links differ from sorted memory files" >&2
+    echo "  want: $(printf '%s' "${want:-<none>}" | tr '\n' ' ')" >&2
+    echo "  have: $(printf '%s' "${have:-<none>}" | tr '\n' ' ')" >&2
+  fi
+
+  return "$hard_fail"
+)
+
+if ! dream "$@"; then
+  rollback
   echo "dream.sh: dreaming failed; rolled back to pre-dream state." >&2
   exit 1
 fi
 
 [ -f "$D/INDEX.md" ] || : > "$D/INDEX.md"
 [ -f "$D/PINNED.md" ] || : > "$D/PINNED.md"
+if ! check_memory; then
+  rollback
+  echo "dream.sh: post-dream check failed; rolled back to pre-dream state." >&2
+  exit 1
+fi
 if has_dirty; then
   git_mem add -A
   git_mem commit -q -m "dream: $today"
