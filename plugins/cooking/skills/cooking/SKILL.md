@@ -16,6 +16,6 @@ description: >-
 
 ## Harness
 
-- Use a swarm if available, with a monitor.
+- Use a swarm if available.
 - Otherwise use subagents, with read-only reviewers.
 - If subagents cannot nest three deep, ask the user to raise the limit.
