@@ -1,10 +1,6 @@
 # cooking
 
-A single-skill plugin for **Antigravity** and **Claude Code**: a lead owns the task while a chair runs three reviewers on diverse models, revising to convergence. Uses a swarm where the harness has one, otherwise subagents. The recipe is plain Markdown and adapts to other multi-agent harnesses.
-
-## Trigger
-
-Say *"cook it"*, *"let's cook"*, *"cook this"*, or run `/cooking` (Antigravity) or `/cooking:cooking` (Claude Code).
+A single-skill plugin: a lead owns the task while a chair runs three reviewers on diverse models, revising to convergence. Say *"cook it"* to start. Uses a swarm where the harness has one, otherwise subagents. The recipe is plain Markdown and adapts to any multi-agent harness.
 
 ## Setup
 
