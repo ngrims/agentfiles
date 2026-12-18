@@ -4,7 +4,6 @@ A single-skill plugin: a lead and a review panel iterate on a task to convergenc
 
 ## Setup
 
-- Antigravity: `agy plugin install https://github.com/ngrims/agentfiles/tree/main/plugins/cooking`.
-- Claude Code: `claude plugin marketplace add ngrims/agentfiles`, then `claude plugin install cooking@agentfiles`.
+Ask your agent to install the `cooking` skill from `ngrims/agentfiles` on GitHub.
 
-On Claude Code, cooking needs subagents nested three deep. That is the default, and `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` sets the limit.
+Cooking requires nested subagents; ensure the harness allows sufficient depth. Reviewers may run sequentially when concurrency is limited.
