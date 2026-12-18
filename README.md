@@ -1,13 +1,12 @@
 # agentfiles
 
-Minimal, zero-daemon plugins, rules, and skills for AI coding agents. Harness support varies per plugin (see each plugin's `README.md`).
+Minimal, plain-Markdown skills for AI coding agents.
 
-## Plugins
+## Skills
 
-| Plugin | Tested on | Summary |
-|---|---|---|
-| [cooking](plugins/cooking/README.md) | Antigravity, Claude, Codex, OpenClaw | A lead and a review panel iterate on a task to convergence. |
+- [briefing](skills/briefing/SKILL.md): how to write concise, high-signal agent instructions.
+- [cooking](skills/cooking/SKILL.md): a lead and a review panel iterate on a task to convergence.
 
 ## Setup
 
-Point your agent at a plugin's `README.md` (or follow its steps directly).
+Tell your agent to clone `ngrims/agentfiles` and symlink the skills you want.
