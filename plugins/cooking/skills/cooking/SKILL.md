@@ -13,6 +13,7 @@ description: >-
 - Reviewers judge correctness, beauty, simplicity, scope creep. They cross-verify findings before the chair reports to the lead.
 - Review and revise any design, then implementation, to convergence. Every fix, even a nit, gets a fresh review.
 - Keep everyone around for follow-ups.
+- On a budget, scale the cast and models down to fit.
 
 ## Harness
 
