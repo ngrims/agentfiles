@@ -6,7 +6,7 @@ Minimal, zero-daemon plugins, rules, and skills for AI coding agents. Harness su
 
 | Plugin | Tested on | Summary |
 |---|---|---|
-| [cooking](plugins/cooking/README.md) | Antigravity, Claude Code, Codex, OpenClaw | A lead and a review panel iterate on a task to convergence. |
+| [cooking](plugins/cooking/README.md) | Antigravity, Claude, Codex, OpenClaw | A lead and a review panel iterate on a task to convergence. |
 
 ## Setup
 
