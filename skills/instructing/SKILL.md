@@ -1,8 +1,8 @@
 ---
-name: briefing
+name: instructing
 description: >-
-  Guidelines for writing agent instructions. Always read before writing or
-  editing prompts, skills, rules, etc.
+  Guidelines for writing agent instructions. Always read before editing
+  prompts, skills, rules, etc.
 ---
 
 # Agent Instructions for Agent Instructions
