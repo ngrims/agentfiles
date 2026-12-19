@@ -5,7 +5,7 @@ description: >-
   editing prompts, skills, rules, etc.
 ---
 
-# Agent Instructions for writing Agent Instructions
+# Agent Instructions for Agent Instructions
 
 For every file, paragraph, sentence, or word in your proposal, ask yourself if it is necessary or can be simpler.
 
