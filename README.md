@@ -1,6 +1,8 @@
 # agentfiles
 
-Minimal, plain-Markdown skills for AI coding agents.
+Skills for agents.
+
+Philosophy: KISS.
 
 ## Skills
 
