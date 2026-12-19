@@ -7,9 +7,9 @@ description: >-
 
 # Agent Instructions for Agent Instructions
 
-For every file, paragraph, or sentence in your proposal, ask yourself if it is necessary or can be simpler.
+For every file, paragraph or sentence in your proposal, ask yourself if it is necessary or can be simpler.
 
 - Assume the next model is at least as smart as you.
 - Prefer plain and simple English over `CodeRefs` and `cmd --lines`.
-- Skip discovered technical details unless the task is frequent, or the detail is high-risk, counterintuitive, or hard to rediscover. Keep non-obvious whys.
+- Skip discovered technical details unless the task is frequent, or the detail is high-risk, counterintuitive or hard to rediscover. Keep non-obvious whys.
 - When unsure if a rule is needed, test it on blank agents with simpler or no instructions.
