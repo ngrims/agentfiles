@@ -15,4 +15,4 @@ Store and distinguish human decisions, surprisingly useful suggestions and quest
 
 Prefer plain and simple English. Less is more. Skip technical details unless the task is frequent or the detail is risky to get wrong, counterintuitive or hard to rediscover.
 
-When stakes are high, test instructions on fresh agents. When brevity matters, compare with simpler or no instructions.
+When stakes are high, test instructions on fresh agents. When brevity is critical, compare with simpler or no instructions.
