@@ -1,15 +1,18 @@
 ---
 name: instructing
 description: >-
-  Guidelines for writing agent instructions. Always read before editing
-  prompts, skills, rules, etc.
+  Read before writing or editing prompts,
+  skills, rules or other agent instructions.
 ---
 
 # Agent Instructions for Agent Instructions
 
-For every file, paragraph or sentence in your proposal, ask yourself if it is necessary or can be simpler.
+Assume the agent reading the instructions is at least as smart as you.
 
-- Assume the next model is at least as smart as you.
-- Prefer plain and simple English over `CodeRefs` and `cmd --lines`.
-- Skip discovered technical details unless the task is frequent, or the detail is high-risk, counterintuitive or hard to rediscover. Keep non-obvious whys.
-- When unsure if a rule is needed, test it on blank agents with simpler or no instructions.
+Save what a knowledgeable or curious person would tell or ask the agent to steer it in the right direction. Drop what the agent would figure out given that guidance.
+
+Store and distinguish human decisions, surprisingly useful suggestions, and questions that generalize to future situations. Keep non-obvious rationales.
+
+Prefer plain and simple English. Less is more. Skip technical details unless the task is frequent or the detail is risky to get wrong, counterintuitive or hard to rediscover.
+
+When stakes are high, test instructions on fresh agents. When brevity is critical, compare with simpler or no instructions.
